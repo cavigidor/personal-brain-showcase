@@ -353,7 +353,7 @@ export default function App() {
   const editorIsCurrent = () => {
     if (editorBaseline.current === JSON.stringify(dataRef.current)) return true;
     setEditorError(
-      "Your Brain changed. Close this form and review the latest information before saving.",
+      "Your workspace changed. Close this form and review the latest information before saving.",
     );
     return false;
   };
@@ -829,7 +829,7 @@ export default function App() {
       const d = parseBackup(JSON.parse(await file.text()));
       if (
         window.confirm(
-          "Replace this Brain with the validated backup? Export your current copy first.",
+          "Replace this workspace with the validated backup? Export your current copy first.",
         )
       ) {
         if (loaded.error) {
@@ -845,7 +845,7 @@ export default function App() {
         setSettingsOpen(false);
       }
     } catch {
-      window.alert("Could not read a valid Personal Brain backup.");
+      window.alert("Could not read a valid AI Workflow Platform backup.");
     }
     event.target.value = "";
   };
@@ -1130,7 +1130,7 @@ export default function App() {
                 new Blob([raw], { type: "text/plain" }),
               );
               a.href = url;
-              a.download = "personal-brain-showcase-recovery.txt";
+              a.download = "ai-workflow-platform-showcase-recovery.txt";
               a.click();
               URL.revokeObjectURL(url);
             }}
@@ -1173,7 +1173,7 @@ export default function App() {
       >
         <div className="brand">
           <div className="brand-mark">✳</div>
-          <strong>Personal Brain</strong>
+          <strong>AI Workflow Platform</strong>
           <button
             aria-label="Close navigation"
             className="menu-close icon-action"

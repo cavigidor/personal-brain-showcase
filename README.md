@@ -1,8 +1,8 @@
-# Personal Brain
+# AI Workflow Platform
 
-Personal Brain is a local-first workspace for planning the day, organizing projects, and turning tasks into time on the calendar.
+AI Workflow Platform is a local-first workspace for planning the day, organizing projects, and turning tasks into time on the calendar.
 
-Task lists tell you what needs doing, and calendars tell you where your time goes. Personal Brain links the two while keeping a task’s deadline, planned day, and scheduled work session independent. This portfolio edition opens with a fictional workspace you can edit and reset.
+Task lists tell you what needs doing, and calendars tell you where your time goes. AI Workflow Platform links the two while keeping a task’s deadline, planned day, and scheduled work session independent. This portfolio edition opens with a fictional workspace you can edit and reset.
 
 ## Screenshots
 
@@ -74,3 +74,7 @@ npm run test:browser
 ```
 
 The Node.js suite covers scheduling, data validation, backup format, and MCP calls against a real subprocess. Playwright exercises the production build in desktop Chromium and iPhone-sized WebKit, including task edits, undo, reloads, recurrence overrides, grocery updates, backup and restore, and the absence of external requests. GitHub Actions runs both suites.
+
+## Branding and compatibility
+
+The official product name is **AI Workflow Platform**. This synthetic showcase retains its existing repository link, storage key, backup format identifier and MCP machine name so previous demo records and client connections remain compatible. No live personal data is included.

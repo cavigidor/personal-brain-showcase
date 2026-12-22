@@ -123,7 +123,7 @@ export default function MorningBriefing({
             )}
           </>
         ) : (
-          <p>No urgent items in your local Brain. Your day is ready to plan.</p>
+          <p>No urgent items in your local workspace. Your day is ready to plan.</p>
         )}
       </div>
       {!compact && (

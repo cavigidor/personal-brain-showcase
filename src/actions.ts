@@ -372,7 +372,7 @@ export function resolveProposal(
   if (JSON.stringify(current) !== entry.baseline) {
     entry.resolved = true;
     throw new Error(
-      "Your Brain changed. Review a fresh proposal before saving.",
+      "Your workspace changed. Review a fresh proposal before saving.",
     );
   }
   const next = entry.actions.reduce(

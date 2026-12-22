@@ -19,7 +19,7 @@ export const TASK_NOTES_MAX_LENGTH = 10000;
 const timestamp = (v: unknown) =>
   typeof v === "string" && Number.isFinite(Date.parse(v));
 export function validateData(value: unknown): BrainData {
-  if (!record(value)) throw new Error("Invalid Brain document");
+  if (!record(value)) throw new Error("Invalid workspace document");
   for (const key of ["projects", "tasks", "events", "notes"] as const) {
     const rows = value[key];
     if (!Array.isArray(rows)) throw new Error(`Missing ${key}`);

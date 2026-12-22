@@ -9,6 +9,8 @@ import { validDate } from "../src/validation.ts";
 
 const server = new McpServer({
   name: "personal-brain-showcase",
+  title: "AI Workflow Platform | Showcase",
+  description: "Synthetic portfolio demonstration of AI Workflow Platform.",
   version: "1.0.0",
 });
 const readOnly = { readOnlyHint: true, openWorldHint: false };

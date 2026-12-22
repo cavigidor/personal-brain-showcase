@@ -162,7 +162,7 @@ test("backup download, reset and restore use only the dedicated demo storage", a
   await settings.getByRole("button", { name: "Export JSON backup" }).click();
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toBe(
-    "personal-brain-showcase-2026-05-20.json",
+    "ai-workflow-platform-showcase-2026-05-20.json",
   );
   const path = await download.path();
   expect(path).toBeTruthy();

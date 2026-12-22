@@ -55,8 +55,11 @@ summary:focus-visible,
   font-size: 14px;
   font-weight: 600;
   letter-spacing: -0.25px;
+  min-width: 0;
+  overflow-wrap: break-word;
 }
 .brand-mark {
+  flex-shrink: 0;
   width: 24px;
   height: 24px;
   background: transparent;
