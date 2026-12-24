@@ -33,7 +33,7 @@ An audit found that the document had reached 97.4% of its size limit. At that si
 
 - 956 records moved in 0.53 seconds. Every one was identical afterwards.
 - The median database save went from 921 ms to 123 ms, about 87% less, measured on 27 saves before and 7 after. That is a small sample of everyday edits, not a controlled test.
-- Loading the whole workspace became slower, from 376 ms to 515 ms. That was expected, and it is why incremental sync came next.
+- Loading the whole workspace became slower, from about 376 ms to 515 ms. That was expected, and it is why incremental sync came next.
 
 [All measurements and how they were taken](PERFORMANCE.md).
 

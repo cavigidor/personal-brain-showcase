@@ -4,10 +4,10 @@ Measured on the private production system and on local copies of its data. Nothi
 
 ## Production: record storage
 
-| Measurement                         | Before             | After             |
-| ----------------------------------- | ------------------ | ----------------- |
-| Database save, median               | 921 ms (27 saves)  | 123 ms (7 saves)  |
-| Loading the whole workspace, median | 376 ms (514 loads) | 515 ms (13 loads) |
+| Measurement                         | Before                   | After             |
+| ----------------------------------- | ------------------------ | ----------------- |
+| Database save, median               | 921 ms (27 saves)        | 123 ms (7 saves)  |
+| Loading the whole workspace, median | About 376 ms (514 loads) | 515 ms (13 loads) |
 
 - The two groups are ordinary edits from different hours, not a controlled test, and seven saves is a small sample.
 - Times cover the database request, not the whole wait in the app.

@@ -17,7 +17,7 @@ The production application is private and in daily use by its owner. This reposi
 | **A sync check with nothing new downloads about 0.24 KB instead of 784 KB**                                                                                               | 56 checks after the sync release and 22 full downloads before it, December 24, 2026                      |
 | **A check that brings changes downloads 7.4 to 8.0 KB**                                                                                                                   | 8 checks, same day                                                                                       |
 
-One number got worse: loading the whole workspace went from 376 ms to 515 ms at the median (514 loads before, 13 after). Since the sync release, an open website rarely needs a full load. [How this was measured](docs/PERFORMANCE.md), with production and local tests kept apart.
+One number got worse: loading the whole workspace went from about 376 ms to 515 ms at the median (514 loads before, 13 after). Since the sync release, an open website rarely needs a full load. [How this was measured](docs/PERFORMANCE.md), with production and local tests kept apart.
 
 ## What is scripted, recorded and live
 
