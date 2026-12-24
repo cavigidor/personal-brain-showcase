@@ -24,6 +24,7 @@ import {
   Plus,
   Search,
   Settings2,
+  Sparkles,
   ListPlus,
   Target,
   Trash2,
@@ -47,7 +48,6 @@ import type {
   ActivityCategory,
   BrainData,
   CalendarEvent,
-  JobDetails,
   Period,
   Priority,
   ProjectStatus,
@@ -56,13 +56,6 @@ import type {
 } from "./types";
 import CalendarWorkspace from "./CalendarWorkspace";
 import TaskDetailsDialog from "./TaskDetailsDialog";
-import {
-  activityTitle,
-  taskTitle,
-  taskSecondary,
-  taskSearchText,
-} from "./job-details";
-import JobApplicationFields from "./JobApplicationFields";
 import TaskInventory from "./TaskInventory";
 import {
   dueTask,
@@ -70,11 +63,12 @@ import {
   timedTaskEligible,
   plannedDate,
   taskInventory,
+  taskSearchText,
 } from "./planner";
 import MorningBriefing from "./MorningBriefing";
 import TodayWorkspace from "./TodayWorkspace";
 import TaskCompletion from "./TaskCompletion";
-import GroceryList from "./GroceryList";
+import AssistantDemo from "./AssistantDemo";
 import { buildBriefing } from "./briefing";
 import { useLocalClock } from "./useLocalClock";
 import {
@@ -92,6 +86,7 @@ const NAV: { label: View; title: string; icon: typeof LayoutDashboard }[] = [
   { label: "To-Dos", title: "Tasks", icon: ListTodo },
   { label: "Calendar", title: "Calendar", icon: CalendarDays },
   { label: "Projects", title: "Projects", icon: FolderKanban },
+  { label: "Assistant", title: "AI workflow", icon: Sparkles },
 ];
 const SECONDARY_NAV: { label: View; icon: typeof LayoutDashboard }[] = [
   { label: "Overview", icon: LayoutDashboard },
@@ -168,11 +163,10 @@ export default function App() {
   const [editingTime, setEditingTime] = useState("09:00");
   const [editingEnd, setEditingEnd] = useState("10:00");
   const [editingProject, setEditingProject] = useState("");
-  const [editingJob, setEditingJob] = useState<JobDetails>();
   const [editingPriority, setEditingPriority] = useState<Priority>("normal");
   const [editingTaskId, setEditingTaskId] = useState<string | undefined>();
   const [editingCategory, setEditingCategory] =
-    useState<ActivityCategory>("Personal");
+    useState<ActivityCategory>("Internal");
   const [editingNotes, setEditingNotes] = useState("");
   const [editingRepeat, setEditingRepeat] = useState<
     "none" | "daily" | "weekly" | "weekdays"
@@ -353,7 +347,7 @@ export default function App() {
   const editorIsCurrent = () => {
     if (editorBaseline.current === JSON.stringify(dataRef.current)) return true;
     setEditorError(
-      "Your Brain changed. Close this form and review the latest information before saving.",
+      "Your workspace changed. Close this form and review the latest information before saving.",
     );
     return false;
   };
@@ -399,7 +393,7 @@ export default function App() {
         .map((t) => ({
           task: t,
           type: t.kind,
-          label: taskTitle(t),
+          label: t.title,
           subtitle: projectsById[t.projectId || ""] || prettyDate(t.dueDate),
         })),
       ...data.notes
@@ -441,12 +435,11 @@ export default function App() {
     setEditingTime("09:00");
     setEditingEnd("10:00");
     setEditingPriority("normal");
-    setEditingJob(undefined);
     setEditingId(undefined);
     setCaptureOriginal("");
     setEditorError("");
     setEditingCategory(
-      kind === "work-session" ? "Task Work Session" : "Personal",
+      kind === "work-session" ? "Task Work Session" : "Internal",
     );
     setEditingNotes("");
     setEditingRepeat("none");
@@ -522,14 +515,6 @@ export default function App() {
           originalInput: captureOriginal || undefined,
           projectId: editingProject || undefined,
           dueDate: editingDate || undefined,
-          jobDetails:
-            editor === "task" && editingJob
-              ? {
-                  ...editingJob,
-                  company: editingJob.company.trim(),
-                  position: editingJob.position?.trim(),
-                }
-              : undefined,
           dueTime:
             editor === "reminder"
               ? editingTime
@@ -829,7 +814,7 @@ export default function App() {
       const d = parseBackup(JSON.parse(await file.text()));
       if (
         window.confirm(
-          "Replace this Brain with the validated backup? Export your current copy first.",
+          "Replace this workspace with the validated backup? Export your current copy first.",
         )
       ) {
         if (loaded.error) {
@@ -845,7 +830,7 @@ export default function App() {
         setSettingsOpen(false);
       }
     } catch {
-      window.alert("Could not read a valid Personal Brain backup.");
+      window.alert("Could not read a valid AI Workflow Platform backup.");
     }
     event.target.value = "";
   };
@@ -860,7 +845,6 @@ export default function App() {
     setEditingPlanDate(t.plannedDate || "");
     setEditingCategory(t.category || "");
     setEditingPriority(t.priority);
-    setEditingJob(t.jobDetails);
     setEditingTime(t.dueTime || "09:00");
     setCaptureOriginal(t.originalInput || "");
   };
@@ -887,7 +871,7 @@ export default function App() {
     setEditingEnd(e.endTime);
     setEditingCategory(
       e.category ||
-        (e.kind === "work-session" ? "Task Work Session" : "Personal"),
+        (e.kind === "work-session" ? "Task Work Session" : "Internal"),
     );
     setEditingNotes(e.notes || "");
     setEditingRepeat(occurrenceDate ? "none" : e.recurrence?.type || "none");
@@ -945,7 +929,7 @@ export default function App() {
       return;
     }
     openEditor("work-session", {
-      title: taskTitle(task),
+      title: task.title,
       date,
       taskId: task.id,
       projectId: task.projectId,
@@ -1055,20 +1039,6 @@ export default function App() {
       setToast(String(error));
     }
   };
-  const openGroceries = () => {
-    setQuery("");
-    setView("To-Dos");
-    requestAnimationFrame(() => {
-      const list = document.getElementById(
-        "grocery-list",
-      ) as HTMLDetailsElement | null;
-      if (list) {
-        list.open = true;
-        list.scrollIntoView({ block: "start" });
-        list.querySelector("summary")?.focus({ preventScroll: true });
-      }
-    });
-  };
   const taskRow = (t: Task, showProject = true) => (
     <div
       className="task-row"
@@ -1097,15 +1067,13 @@ export default function App() {
           className={`task-title task-title-button ${t.done ? "struck" : ""}`}
           onClick={() => openTask(t)}
         >
-          {taskTitle(t)}
+          {t.title}
         </button>
-        {(taskSecondary(t) ||
-          (showProject && projectsById[t.projectId || ""]) ||
+        {((showProject && projectsById[t.projectId || ""]) ||
           t.plannedDate ||
           t.dueDate) && (
           <div className="task-meta">
-            {taskSecondary(t) ||
-              (showProject && projectsById[t.projectId || ""]) ||
+            {(showProject && projectsById[t.projectId || ""]) ||
               (t.plannedDate
                 ? `Planned ${prettyDate(t.plannedDate)}`
                 : `Due ${prettyDate(t.dueDate)}`)}
@@ -1130,7 +1098,7 @@ export default function App() {
                 new Blob([raw], { type: "text/plain" }),
               );
               a.href = url;
-              a.download = "personal-brain-showcase-recovery.txt";
+              a.download = "ai-workflow-platform-showcase-recovery.txt";
               a.click();
               URL.revokeObjectURL(url);
             }}
@@ -1173,7 +1141,7 @@ export default function App() {
       >
         <div className="brand">
           <div className="brand-mark">✳</div>
-          <strong>Personal Brain</strong>
+          <strong>AI Workflow Platform</strong>
           <button
             aria-label="Close navigation"
             className="menu-close icon-action"
@@ -1251,7 +1219,11 @@ export default function App() {
               <Menu size={20} />
             </button>
             <div className="breadcrumb">
-              {view === "To-Dos" ? "Tasks" : view}
+              {view === "To-Dos"
+                ? "Tasks"
+                : view === "Assistant"
+                  ? "AI workflow"
+                  : view}
             </div>
           </div>
           <div className="top-right">
@@ -1285,7 +1257,7 @@ export default function App() {
         </header>
         <div className="content">
           <div className="local-mode-notice">
-            Fictional demo data · Saved in this browser
+            Fictional consulting team · Sample data saved in this browser
           </div>
           {storageError && (
             <div className="form-notice" role="alert">
@@ -1314,7 +1286,9 @@ export default function App() {
                           ? "Projects"
                           : view === "Reminders"
                             ? "Reminders"
-                            : "Calendar"}
+                            : view === "Assistant"
+                              ? "AI workflow"
+                              : "Calendar"}
               </h1>
               {view === "Calendar" && (
                 <p>Plans, deadlines, reminders and linked work sessions.</p>
@@ -1407,7 +1381,6 @@ export default function App() {
             <>
               {view === "Today" && (
                 <TodayWorkspace
-                  onGroceries={openGroceries}
                   date={today}
                   tasks={dailyTasks}
                   overdue={activeTasks
@@ -1657,9 +1630,11 @@ export default function App() {
                   </section>
                 </div>
               )}
+              {view === "Assistant" && (
+                <AssistantDemo data={data} now={now} onSaved={publish} />
+              )}
               {view === "To-Dos" && (
                 <>
-                  <GroceryList items={data.groceries} onChange={mutate} />
                   <div className="panel">
                     <div className="section-title">
                       <span>
@@ -1997,7 +1972,7 @@ export default function App() {
                   {selectedOccurrence.category ||
                     (selectedOccurrence.kind === "work-session"
                       ? "Task Work Session"
-                      : "Personal")}
+                      : "Internal")}
                 </span>
                 <h2>{selectedOccurrence.title}</h2>
               </div>
@@ -2590,12 +2565,6 @@ export default function App() {
                 </select>
               </label>
             )}
-            {editor === "task" && (
-              <JobApplicationFields
-                value={editingJob}
-                onChange={setEditingJob}
-              />
-            )}
             {editingId && (editor === "task" || editor === "reminder") && (
               <section className="editor-task-actions">
                 {editor === "task" ? (
@@ -2618,7 +2587,7 @@ export default function App() {
                             else editEvent(session);
                           }}
                         >
-                          {activityTitle(data.tasks, session)} ·{" "}
+                          {session.title} ·{" "}
                           {taskOccurrence?.id === session.id
                             ? taskOccurrence.occurrenceDate
                             : session.date}{" "}

@@ -28,7 +28,6 @@ import {
   occurrencesOn,
   type CalendarOccurrence,
 } from "./calendar-model";
-import { activityTitle, taskTitle } from "./job-details";
 import {
   calendarVisible,
   unscheduledBacklog,
@@ -284,7 +283,7 @@ export default function CalendarWorkspace({
                         }
                         onClick={() => openActivity(e)}
                       >
-                        {e.startTime} {activityTitle(data.tasks, e)}
+                        {e.startTime} {e.title}
                       </button>
                       {e.taskId && tasksById.get(e.taskId) && (
                         <TaskCompletion
@@ -308,7 +307,7 @@ export default function CalendarWorkspace({
                           className="calendar-task-title"
                           onClick={() => openTask(t)}
                         >
-                          {taskTitle(t)}
+                          {t.title}
                         </button>
                       </span>
                     ))}

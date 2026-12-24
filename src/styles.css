@@ -1583,7 +1583,7 @@ h1 {
   opacity: 0.6;
   text-decoration: line-through;
 }
-.time-block.category-workout {
+.time-block.category-training {
   background: #264d49;
   border-color: #79bfb2;
 }
@@ -1591,15 +1591,11 @@ h1 {
   background: #2a405d;
   border-color: #89a9d8;
 }
-.time-block.category-study {
-  background: #473b61;
-  border-color: #b7a0dc;
-}
-.time-block.category-personal {
+.time-block.category-internal {
   background: #4a4530;
   border-color: #cbbd82;
 }
-.time-block.category-meeting-appointment {
+.time-block.category-client-meeting {
   background: #53403e;
   border-color: #d2a398;
 }
@@ -1730,7 +1726,7 @@ h1 {
     grid-template-columns: 48px repeat(var(--days), minmax(0, 1fr));
   }
 }
-.mode-month .cal-tag.workout {
+.mode-month .cal-tag.training {
   background: #264d49;
   color: #d6f5ec;
 }
@@ -1738,15 +1734,11 @@ h1 {
   background: #2a405d;
   color: #e1ebff;
 }
-.mode-month .cal-tag.study {
-  background: #473b61;
-  color: #eee1ff;
-}
-.mode-month .cal-tag.personal {
+.mode-month .cal-tag.internal {
   background: #4a4530;
   color: #f5edcb;
 }
-.mode-month .cal-tag.meeting-appointment {
+.mode-month .cal-tag.client-meeting {
   background: #53403e;
   color: #ffebe7;
 }
@@ -2098,140 +2090,4 @@ h1 {
 .calendar-task-title:focus-visible {
   outline: 2px solid #bfeadb;
   outline-offset: 2px;
-}
-
-/* Job recommendations share the existing compact task and modal language. */
-.job-task-row {
-  cursor: pointer;
-}
-.job-task-title {
-  display: block;
-  text-align: left;
-  color: inherit;
-  background: none;
-  border: 0;
-  padding: 0;
-}
-.job-task-title:hover {
-  color: #bfeadb;
-}
-.job-task-secondary {
-  font-size: 11px;
-  color: #93a3b7;
-  line-height: 1.5;
-  margin-top: 3px;
-}
-dialog.job-dialog {
-  position: fixed;
-  inset: 0;
-  margin: auto;
-  width: min(720px, calc(100% - 28px));
-  max-height: calc(100dvh - 32px);
-  overflow: auto;
-  color: inherit;
-  background: #161f2d;
-  border: 1px solid #405062;
-  padding: 26px;
-  border-radius: 13px;
-}
-.job-dialog::backdrop {
-  background: #060b15bd;
-}
-.job-dialog .modal-head {
-  align-items: flex-start;
-}
-.job-dialog h2 {
-  overflow-wrap: anywhere;
-  font-size: 23px;
-}
-.job-dialog h3 {
-  font-size: 14px;
-  margin-bottom: 16px;
-}
-.job-subtitle,
-.job-recommendation {
-  font-size: 12px;
-  color: #9baec0;
-  line-height: 1.7;
-  margin-top: 8px;
-}
-.job-section {
-  border-top: 1px solid #303b4b;
-  margin-top: 22px;
-  padding-top: 22px;
-}
-.job-section dl {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 24px;
-  margin: 0 0 18px;
-}
-.job-field-wide {
-  grid-column: 1/-1;
-}
-.job-field {
-  margin: 0 0 14px;
-}
-.job-field dt {
-  font-size: 10px;
-  font-weight: 700;
-  color: #8d9fb4;
-  margin-bottom: 5px;
-}
-.job-field dd {
-  margin: 0;
-  font-size: 13px;
-  line-height: 1.7;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-.job-dialog a {
-  text-decoration: none;
-  white-space: normal;
-}
-.job-unavailable {
-  font-size: 12px;
-  color: #93a3b7;
-  line-height: 1.7;
-  margin: 10px 0;
-}
-.job-section textarea {
-  width: 100%;
-  resize: vertical;
-  line-height: 1.7;
-}
-.job-dialog .modal-actions {
-  flex-wrap: wrap;
-}
-@media (max-width: 600px) {
-  dialog.job-dialog {
-    padding: 20px;
-    max-height: calc(100dvh - 20px);
-  }
-  .job-dialog h2 {
-    font-size: 20px;
-  }
-  .job-dialog .icon-action {
-    min-width: 40px;
-    min-height: 40px;
-  }
-  .job-task-row .check-toggle {
-    min-width: 24px;
-    min-height: 24px;
-  }
-  .job-dialog .button {
-    min-height: 44px;
-  }
-}
-
-@media (max-width: 600px) {
-  .job-section dl {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-@media (max-width: 600px) {
-  .job-section textarea {
-    font-size: 16px;
-  }
 }

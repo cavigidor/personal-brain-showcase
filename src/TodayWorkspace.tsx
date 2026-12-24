@@ -3,7 +3,6 @@ import { format, parseISO } from "date-fns";
 import { ArrowRight, ChevronDown } from "lucide-react";
 import type { CalendarOccurrence } from "./calendar-model";
 import type { Task } from "./types";
-import { activityTitle } from "./job-details";
 import TaskCompletion from "./TaskCompletion";
 
 type Props = {
@@ -17,7 +16,6 @@ type Props = {
   renderTask: (task: Task) => ReactNode;
   onActivity: (activity: CalendarOccurrence) => void;
   onCalendar: () => void;
-  onGroceries: () => void;
 };
 
 export default function TodayWorkspace({
@@ -31,7 +29,6 @@ export default function TodayWorkspace({
   renderTask,
   onActivity,
   onCalendar,
-  onGroceries,
 }: Props) {
   const [showAll, setShowAll] = useState(false);
   return (
@@ -39,9 +36,6 @@ export default function TodayWorkspace({
       <section aria-label="Today's tasks" className="today-section">
         <div className="today-section-heading">
           <h2>Tasks</h2>
-          <button className="text-button" onClick={onGroceries}>
-            Grocery List <ArrowRight size={14} />
-          </button>
         </div>
         {tasks.length ? (
           tasks.map((task) => renderTask(task))
@@ -80,9 +74,7 @@ export default function TodayWorkspace({
                     </span>
                     <span>{`${item.startTime}–${item.endTime}`}</span>
                   </span>
-                  <span className="today-activity-title">
-                    {activityTitle([...tasksById.values()], item)}
-                  </span>
+                  <span className="today-activity-title">{item.title}</span>
                   <ArrowRight className="today-activity-arrow" size={15} />
                 </button>
                 {item.taskId && tasksById.get(item.taskId) && (

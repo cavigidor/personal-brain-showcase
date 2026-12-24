@@ -1,6 +1,6 @@
 {
   "name": "personal-brain-showcase",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -14,7 +14,11 @@
     "lint": "eslint .",
     "test": "node --test tests/*.test.mjs",
     "test:browser": "playwright test",
-    "mcp": "node server/mcp.mjs"
+    "mcp": "node server/mcp.mjs",
+    "demo:triage": "node examples/workflow.mjs triage",
+    "demo:kickoff": "node examples/workflow.mjs kickoff",
+    "demo:safety": "node examples/safety.mjs",
+    "demo:sync": "node examples/sync.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",

@@ -1,4 +1,3 @@
-import { taskTitle } from "./job-details";
 import type { ReactNode } from "react";
 import TaskCompletion from "./TaskCompletion";
 import { format, parseISO } from "date-fns";
@@ -95,7 +94,7 @@ export default function PlannerAgenda({
                               task ? onTask(task, event) : onOpen(event)
                             }
                           >
-                            {task ? taskTitle(task) : event.title}
+                            {task ? task.title : event.title}
                           </button>
                           <small>
                             {`${event.startTime}–${event.endTime}`} ·{" "}

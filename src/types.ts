@@ -5,7 +5,8 @@ export type View =
   | "To-Dos"
   | "Reminders"
   | "Projects"
-  | "Inbox";
+  | "Inbox"
+  | "Assistant";
 export type Period = "Day" | "Week" | "Month" | "Year";
 export type ProjectStatus =
   "Active" | "Planned" | "Paused" | "Completed" | "Archived";
@@ -16,33 +17,8 @@ export interface Project {
   status: ProjectStatus;
   createdAt: string;
 }
-export interface JobDetails {
-  company: string;
-  position?: string;
-  location?: string;
-  category?: "Engineering" | "Tech";
-  compensation?: string;
-  applicationUrl?: string;
-  description?: string;
-  fitAssessment?: string;
-  fitScore?: number;
-  requirementsOrRisks?: string;
-  recommendedDate?: string;
-  stage?: "Interested" | "Applied" | "Interviewing" | "Closed";
-  contact?: {
-    name: string;
-    title?: string;
-    company?: string;
-    linkedinUrl?: string;
-    linkedinSearch?: string;
-    relationship?: string;
-    relevance?: string;
-    outreachDraft?: string;
-  };
-}
 export interface Task {
   notes?: string;
-  jobDetails?: JobDetails;
   plannedDate?: string;
   category?: ActivityCategory;
   id: string;
@@ -100,13 +76,7 @@ export interface ChangeRecord {
   at: string;
   source: ChangeSource;
   entity:
-    | "tasks"
-    | "events"
-    | "projects"
-    | "notes"
-    | "groceries"
-    | "preferences"
-    | "document";
+    "tasks" | "events" | "projects" | "notes" | "preferences" | "document";
   itemId: string;
   operation:
     "create" | "update" | "delete" | "complete" | "reopen" | "undo" | "restore";
@@ -116,15 +86,7 @@ export interface ChangeTracking {
   revision: string;
   history: ChangeRecord[];
 }
-export interface GroceryItem {
-  id: string;
-  title: string;
-  store?: string;
-  done: boolean;
-  createdAt: string;
-}
 export interface BrainData {
-  groceries: GroceryItem[];
   changeTracking?: ChangeTracking;
   projects: Project[];
   tasks: Task[];

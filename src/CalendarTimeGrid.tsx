@@ -1,4 +1,3 @@
-import { activityTitle } from "./job-details";
 import { format, parseISO } from "date-fns";
 import { useEffect, useRef } from "react";
 import TaskCompletion from "./TaskCompletion";
@@ -135,7 +134,7 @@ export default function CalendarTimeGrid({
                         item.category ||
                         (item.kind === "work-session"
                           ? "Task Work Session"
-                          : "Personal")
+                          : "Internal")
                       )
                         .toLowerCase()
                         .replace(/[^a-z]+/g, "-") +
@@ -165,7 +164,7 @@ export default function CalendarTimeGrid({
                       type="button"
                       className="time-block-open"
                       aria-label={
-                        activityTitle(tasks, item) +
+                        item.title +
                         " " +
                         day +
                         " " +
@@ -176,7 +175,7 @@ export default function CalendarTimeGrid({
                         onOpen(item);
                       }}
                     >
-                      <strong>{activityTitle(tasks, item)}</strong>
+                      <strong>{item.title}</strong>
                       <small>{`${item.startTime}–${item.endTime}`}</small>
                     </button>
                     {task && (

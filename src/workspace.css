@@ -55,8 +55,11 @@ summary:focus-visible,
   font-size: 14px;
   font-weight: 600;
   letter-spacing: -0.25px;
+  min-width: 0;
+  overflow-wrap: break-word;
 }
 .brand-mark {
+  flex-shrink: 0;
   width: 24px;
   height: 24px;
   background: transparent;
@@ -729,22 +732,6 @@ dialog.task-details-dialog {
   font-size: 14px;
   font-weight: 600;
 }
-.task-details-dialog .job-section {
-  border-color: #303037;
-  margin-top: 26px;
-  padding-top: 24px;
-}
-.task-details-dialog .job-subtitle,
-.task-details-dialog .job-recommendation,
-.task-details-dialog .job-unavailable,
-.task-details-dialog .job-field dt {
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 400;
-}
-.task-details-dialog .job-field dd {
-  font-size: 14px;
-}
 .task-detail-status {
   display: flex;
   gap: 10px;
@@ -769,9 +756,6 @@ dialog.task-details-dialog {
   display: block;
   margin: 12px 0;
   text-align: left;
-}
-.task-details-dialog .job-section textarea {
-  min-height: 180px;
 }
 @media (max-width: 600px) {
   dialog.task-details-dialog {
@@ -825,9 +809,6 @@ dialog.task-notes-dialog {
 .task-notes-form .modal-actions {
   margin-top: 20px;
 }
-.task-notes-form .view-job-details {
-  margin-top: 20px;
-}
 .editor-task-actions {
   margin: 20px 0;
 }
@@ -846,152 +827,113 @@ dialog.task-notes-dialog {
   }
 }
 
-/* Groceries share the document, while staying separate from dated tasks. */
-.grocery-list {
-  margin-bottom: 24px;
-}
-.grocery-list > details > summary {
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 4px 0;
-  font-size: 15px;
-  font-weight: 500;
-}
-.grocery-list summary small {
-  margin-left: auto;
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 400;
-}
-.grocery-list > details > summary::before {
-  content: "›";
-  color: var(--muted);
-}
-.grocery-list > details[open] > summary::before {
-  transform: rotate(90deg);
-}
-.grocery-content {
-  margin-top: 20px;
-}
-.grocery-add {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 16px;
-}
-.grocery-add-field {
-  min-width: 0;
-  flex: 1;
-  margin: 0;
-}
-.grocery-add input {
-  width: 100%;
-}
-#grocery-list {
-  scroll-margin-top: 20px;
-}
-.grocery-title.struck {
-  color: var(--muted);
-}
-.grocery-content ul {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-.grocery-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 54px;
-}
-.grocery-check {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 36px;
-  min-width: 36px;
-  height: 44px;
-  cursor: pointer;
-}
-.grocery-check input {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  cursor: pointer;
-}
-.grocery-check > span {
-  display: grid;
-  place-items: center;
-  width: 22px;
-  height: 22px;
-  border: 1px solid #74747f;
-  border-radius: 5px;
-  pointer-events: none;
-}
-.grocery-check input:checked + span {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #16161a;
-}
-.grocery-check input:focus-visible + span {
-  outline: 2px solid var(--accent);
-  outline-offset: 4px;
-}
-.grocery-title {
-  min-width: 0;
-  flex: 1;
-  text-align: left;
-  padding: 10px 0;
-  background: none;
-  border: 0;
-  color: var(--text);
-  font: inherit;
-  font-size: 14px;
-  overflow-wrap: anywhere;
-}
-.grocery-title small {
-  display: block;
-  margin-top: 4px;
-  color: var(--muted);
-  font-size: 12px;
-  text-decoration: none;
-}
-.grocery-delete {
-  min-width: 44px;
-  min-height: 44px;
-  color: var(--muted);
-}
-.grocery-edit {
-  margin: 16px 0;
-  padding: 16px 0;
-}
-@media (max-width: 600px) {
-  .grocery-add input,
-  .grocery-edit input {
-    font-size: 16px;
-  }
-  .grocery-add .button {
-    padding: 10px 12px;
-  }
-}
-
 .shared-counts {
   overflow-x: auto;
 }
 
-.job-fields {
-  border: 1px solid #334056;
-  border-radius: 12px;
-  margin: 16px 0;
-  padding: 4px 14px 12px;
-  min-width: 0;
+/* AI workflow: request, tool calls, approval and result in reading order. */
+.assistant-demo {
+  max-width: 784px;
+  font-size: 14px;
+  line-height: 1.6;
 }
-
-.job-fields legend {
-  padding: 0 6px;
+.assistant-intro {
+  color: var(--muted);
+  margin: 0 0 24px;
+}
+.assistant-request {
+  margin: 20px 0;
+  padding: 14px 18px;
+  background: var(--surface-raised);
+  border-radius: 8px;
+  font-size: 15px;
+}
+.assistant-steps {
+  list-style: none;
+  margin: 32px 0 0;
+  padding: 0;
+}
+.assistant-steps > li {
+  border-top: 1px solid var(--line);
+  padding: 20px 0 24px;
+}
+.assistant-steps h2 {
+  font-size: 15px;
+  font-weight: 600;
+  margin: 0 0 12px;
+}
+.assistant-steps ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.assistant-calls li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 5px 0;
+}
+.assistant-calls code {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.assistant-calls span {
+  color: var(--muted);
+  white-space: nowrap;
+}
+.assistant-changes li {
+  padding: 7px 0;
+}
+.assistant-changes small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
+.assistant-changes svg {
+  color: var(--accent);
+  vertical-align: -2px;
+}
+.assistant-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}
+.assistant-choice {
+  max-width: 320px;
+}
+.assistant-edits {
+  margin: 20px 0;
+  padding-left: 20px;
+}
+.assistant-compare {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px;
+  border-top: 1px solid var(--line);
+  padding: 20px 0 28px;
+}
+.assistant-compare h2 {
+  font-size: 15px;
+  font-weight: 600;
+  margin: 0 0 12px;
+}
+.assistant-compare h2 span {
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 400;
+  margin-left: 8px;
+}
+.assistant-compare small,
+.assistant-compare dt {
+  color: var(--muted);
+  font-size: 12px;
+}
+.assistant-compare dd {
+  margin: 0 0 10px;
+}
+@media (max-width: 600px) {
+  .assistant-compare {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

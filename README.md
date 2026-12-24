@@ -1,31 +1,39 @@
-# Personal Brain
+# AI Workflow Platform
 
-Personal Brain is a local-first workspace for planning the day, organizing projects, and turning tasks into time on the calendar.
+**[Open the interactive demo](https://cavigidor.github.io/personal-brain-showcase/)**. It runs in your browser with fictional data. No account, API key or installation is needed, and it has no connection to the production system.
 
-Task lists tell you what needs doing, and calendars tell you where your time goes. Personal Brain links the two while keeping a task’s deadline, planned day, and scheduled work session independent. This portfolio edition opens with a fictional workspace you can edit and reset.
+AI Workflow Platform is an operational workspace that people and AI assistants share. Projects, tasks, deadlines and calendar time live in one place. ChatGPT and Claude can read it and change it through controlled tools, and every change is validated before it is saved.
 
-## Screenshots
+The production application is private and in daily use by its owner. This repository is a standalone edition with a fictional consulting team, so you can try it, read the code and test the ideas.
 
-![Desktop Today dashboard showing planned tasks and upcoming calendar blocks](docs/screenshots/desktop-today.png)
+![The AI workflow screen, showing three tool calls, eight proposed changes and an Approve button](docs/screenshots/desktop-workflow-proposal.png)
 
-![Desktop weekly calendar showing scheduled events and linked work sessions](docs/screenshots/desktop-calendar.png)
+## Results in production
 
-| Mobile Today                                                                           | Mobile job details                                                                                   |
-| -------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| <img src="docs/screenshots/mobile-today.png" alt="Mobile Today dashboard" width="290"> | <img src="docs/screenshots/mobile-job-details.png" alt="Mobile job application details" width="290"> |
+| Result                                                                                                                                                                    | Measured on                                                                                              |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| **956 records migrated** from one large JSON document to a row per record, in one transaction of about half a second. All were identical afterwards, with no broken links | Every record compared, December 23, 2026                                                                 |
+| **About 87% lower median database save time**, from 921 ms to 123 ms                                                                                                      | A small sample of everyday edits: 27 saves before, 7 after. Database request only, not a controlled test |
+| **A sync check with nothing new downloads about 0.24 KB instead of 784 KB**                                                                                               | 56 checks after the sync release and 22 full downloads before it, December 24, 2026                      |
+| **A check that brings changes downloads 7.4 to 8.0 KB**                                                                                                                   | 8 checks, same day                                                                                       |
 
-## What you can do
+One number got worse: loading the whole workspace went from 376 ms to 515 ms at the median (514 loads before, 13 after). Since the sync release, an open website rarely needs a full load. [How this was measured](docs/PERFORMANCE.md), with production and local tests kept apart.
 
-- **Today and daily briefing.** See planned work, deadlines, reminders, and the upcoming schedule. The briefing ranks priorities and estimates free time from the current calendar.
-- **Tasks and projects.** Capture or search work, add notes and priorities, update project status, complete tasks, and undo the last change.
-- **Calendar and planner.** Browse day, week, month, and year views. Drag a task into the time grid or schedule it through a form. Move a linked session without changing the task’s deadline.
-- **Recurring blocks.** Set daily, weekly, or selected-weekday schedules for events and linked work sessions. Edit or complete a single occurrence independently of the series.
-- **Job applications.** Track a company, role, and application stage on a task. The sample applications include structured details and an example outreach draft.
-- **Grocery list.** Add items and store preferences, check off purchases, and reopen or remove items.
+## What is scripted, recorded and live
 
-## Run locally
+|                                                                                     | AI model involved?                                | Where it runs                                 | Data                    |
+| ----------------------------------------------------------------------------------- | ------------------------------------------------- | --------------------------------------------- | ----------------------- |
+| **Interactive demo** ([open](https://cavigidor.github.io/personal-brain-showcase/)) | No. A fixed script takes the place of the AI      | Your browser                                  | Fictional               |
+| **Recorded AI run** ([read](examples/transcripts/claude.md))                        | Yes. Claude chose its own tool calls, once        | This repository's MCP server, on one computer | Fictional               |
+| **Production** ([status](docs/STATUS.md))                                           | Yes. ChatGPT and Claude, connected by their owner | The private hosted application                | Private, not shown here |
 
-Use Node.js 22.18 or later and npm.
+## Try it
+
+[Open the demo](https://cavigidor.github.io/personal-brain-showcase/) and choose **AI workflow**. Run a workflow, approve it, then look at **Today** and **Calendar** to see the result. **Undo** reverses it. Your changes stay in your browser.
+
+The workspace belongs to Thistledown Delivery Partners, an invented consultancy with three invented clients: a warehouse rollout about to go live, an order integration under way and a new client about to start.
+
+To run it on your computer, including the MCP server, you need Node.js 22.18 or later:
 
 ```sh
 git clone https://github.com/cavigidor/personal-brain-showcase.git
@@ -34,35 +42,111 @@ npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite. The sample dates are relative to the first launch. **Settings & Backup** lets you export or restore a showcase JSON backup and reset to fresh sample data.
+## What it demonstrates
+
+| Theme                 | In short                                                                                                       | See it                                                               |
+| --------------------- | -------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| Operational workflows | A request becomes a plan, an approval, saved changes and a check                                               | [Below](#an-operational-workflow-end-to-end)                         |
+| Several AI assistants | ChatGPT, Claude and the website share one workspace and one set of rules                                       | [MCP and assistants](docs/MCP.md)                                    |
+| MCP architecture      | 30 tools in production, with typed inputs, revision checks and safe retries                                    | [MCP and assistants](docs/MCP.md)                                    |
+| Scalable storage      | One row per record, moved from one large document with a rehearsed rollback                                    | [The migration](docs/ARCHITECTURE.md#the-storage-migration)          |
+| Incremental sync      | Only changes are downloaded, instead of the whole workspace every 8 seconds                                    | `npm run demo:sync`                                                  |
+| Conflict handling     | Separate edits combine, and a real overlap keeps both versions                                                 | [Below](#two-edits-at-once)                                          |
+| Recovery              | Changes since December 24, 2026 are recorded with their earlier values, and one can be undone. Production only | [Version history](docs/ARCHITECTURE.md#version-history-and-recovery) |
+
+## An operational workflow, end to end
+
+> What is late or due in the next three days without time set aside for it? Reserve an hour for each, but don't move any deadlines.
+
+| Step    | What happens                                                                                   |
+| ------- | ---------------------------------------------------------------------------------------------- |
+| Read    | The assistant calls `find_overdue_tasks`, `list_upcoming_deadlines` and `list_calendar_blocks` |
+| Propose | It lists each change with a reason. Nothing is saved yet                                       |
+| Approve | A person accepts or declines                                                                   |
+| Save    | Each change is sent with the revision it was based on and its own request ID                   |
+| Check   | Every changed record is read again and compared with what was approved                         |
+
+![Eight saved changes with their revisions, and eight checks that match](docs/screenshots/desktop-workflow-result.png)
+
+The reserved time is then on the calendar, around the existing meetings:
+
+![A week in the calendar with four new work sessions](docs/screenshots/desktop-calendar.png)
+
+The same workflow runs from the command line against a real MCP server in a separate process. A fixed script takes the place of the AI model, so the result is the same every time and can be tested. There is also [a recorded run by Claude](examples/transcripts/claude.md), and you can [connect your own assistant](examples/README.md#use-a-real-assistant).
+
+```sh
+npm run demo:triage    # late and at-risk work
+npm run demo:kickoff   # start a new client project
+npm run demo:safety    # two assistants, one workspace
+npm run demo:sync      # incremental sync and conflicts
+```
+
+## Two edits at once
+
+You and an assistant change something at the same moment. The assistant saves first.
+
+| You both edit                 | Before                                            | Released December 24, 2026                                         |
+| ----------------------------- | ------------------------------------------------- | ------------------------------------------------------------------ |
+| Different tasks               | Your edit is refused, and you compare both copies | Both edits are saved                                               |
+| Different details of one task | The same                                          | Both edits are saved                                               |
+| The same detail               | The same                                          | The saved version stays in use, and yours is kept until you choose |
+
+![The two behaviors side by side when both edits rename one task](docs/screenshots/desktop-two-edits.png)
+
+Both protect the data: an older copy never silently replaces newer work. The released version asks a person only when there is something to decide. This repository contains [a small model of it](src/sync-model.ts), written for the showcase and tested with random edits from four clients. In production, the last case has passed automated tests but has not been tried on two real devices.
 
 ## Architecture
 
-The dashboard uses React, TypeScript, and Vite. Calendar calculations use date-fns. The local MCP adapter uses Node.js, the Model Context Protocol SDK, and Zod.
-
 ```mermaid
 flowchart LR
-    UI["React dashboard"] --> Core["TypeScript actions, validation, and calendar rules"]
-    Client["Local MCP client"] <-->|"stdio"| MCP["Node.js MCP server"]
-    MCP --> Core
-    UI --> Browser[("Browser localStorage")]
-    MCP --> Memory[("Process memory")]
-    Seed["Fictional sample data"] --> Browser
-    Seed --> Memory
+    Site["React website"] --> API["Backend on Supabase Edge Functions"]
+    GPT["ChatGPT"] -->|MCP| API
+    Claude["Claude"] -->|MCP| API
+    API --> Rules["Shared TypeScript rules"]
+    Rules --> DB[("Postgres, one row per record")]
 ```
 
-- **Data model.** Projects, tasks, calendar blocks, notes, and grocery items have stable IDs. Work sessions reference tasks and projects. A recurring series expands into dated occurrences, with exclusions and overrides stored alongside the series.
-- **State changes.** The domain layer validates a batch before applying it and records a bounded history of changed fields. The browser checks its stored version before writing so a stale tab cannot silently overwrite a newer copy.
-- **Automation.** Priority ranking, weekend deadline handling, recurrence, and free-slot suggestions are computed from the workspace on demand.
-- **Storage boundaries.** The browser and MCP process start from the same fixtures and hold independent copies. The release has no cloud database, authentication service, external calendar, notification delivery, or background scheduler. Browser edits persist locally and MCP changes reset when its process exits. Recurrence repeats calendar blocks without generating new task records.
+This is the production system. The demo keeps its ideas and replaces the hosted parts:
 
-### Try the MCP tools
+|                                       | Production                                     | This repository                              |
+| ------------------------------------- | ---------------------------------------------- | -------------------------------------------- |
+| Data                                  | Private                                        | Fictional                                    |
+| Storage                               | Supabase Postgres                              | Browser storage, or memory in the MCP server |
+| Assistants                            | ChatGPT and Claude over HTTPS with OAuth       | Local MCP clients over stdio                 |
+| MCP tools                             | 30                                             | 14 of the same tools                         |
+| Older edits                           | Accepted if nothing they depend on has changed | Refused after any newer save                 |
+| Version history and recovery          | Yes                                            | No. It has undo and a list of recent changes |
+| Shared between website and assistants | Yes                                            | No. Each keeps its own copy                  |
 
-Run the server under a local MCP client using the `stdio` transport, with `node` as the command and the absolute path to `server/mcp.mjs` as its argument. You can also start the server process with `npm run mcp`.
+[Architecture and diagrams](docs/ARCHITECTURE.md) covers the save path, the storage migration, sync, version history and every difference.
 
-Read tools list projects, tasks, calendar occurrences, and groceries. Write tools create or complete demo tasks and add grocery items. Read the current revision before sending a change. Use that value for `expected_revision` and a UUID for `request_id`. Retrying the same successful request returns its receipt while it remains in the process cache.
+## What is released and what is not
 
-## Verification
+As of December 24, 2026:
+
+| Capability in production                                         | Status                       |
+| ---------------------------------------------------------------- | ---------------------------- |
+| Shared workspace for the website, ChatGPT and Claude             | Released                     |
+| Validation, revision checks, safe retries and confirmed deletion | Released                     |
+| Record-level storage with a rehearsed migration and rollback     | Released December 23, 2026   |
+| Daily backups with a restore test                                | Released December 23, 2026   |
+| Incremental sync and automatic merging of separate edits         | Released December 24, 2026   |
+| Version history and recovery of single records                   | Released December 24, 2026   |
+| Clearer overdue rules and a time zone setting                    | In development, not released |
+| Workflow engine, capacity planning and external data imports     | Planned                      |
+
+[Status and limits](docs/STATUS.md) lists the evidence, the checks that were not performed and the known gaps.
+
+Version history starts at its activation on December 24, 2026. Earlier changes exist only in backups. Edits are kept for 180 days and deleted records for one year, within a total limit of 100 MB.
+
+## Read more
+
+- [Case study](docs/CASE_STUDY.md): the storage problem, the decisions and what they cost
+- [Testing and safe releases](docs/DELIVERY.md)
+- [MCP and assistants](docs/MCP.md)
+- [Architecture](docs/ARCHITECTURE.md)
+
+## Tests
 
 ```sh
 npm run typecheck
@@ -73,4 +157,17 @@ npx playwright install chromium webkit
 npm run test:browser
 ```
 
-The Node.js suite covers scheduling, data validation, backup format, and MCP calls against a real subprocess. Playwright exercises the production build in desktop Chromium and iPhone-sized WebKit, including task edits, undo, reloads, recurrence overrides, grocery updates, backup and restore, and the absence of external requests. GitHub Actions runs both suites.
+`npm test` runs the MCP server as a real process, compares every demonstration with its published transcript, and tries both workflows on every day of the week. The browser tests run the built site on desktop Chromium and iPhone-sized WebKit. GitHub Actions runs all of it on every pull request, and publishes the demo from `main` after it passes.
+
+## Where to look in the code
+
+| File                                               | Purpose                                                          |
+| -------------------------------------------------- | ---------------------------------------------------------------- |
+| [`src/workspace-tools.ts`](src/workspace-tools.ts) | The 14 tools, input validation, revision checks and safe retries |
+| [`src/actions.ts`](src/actions.ts)                 | The rules every change goes through, all or nothing              |
+| [`src/workflows.ts`](src/workflows.ts)             | Read, propose, save and check                                    |
+| [`src/sync-model.ts`](src/sync-model.ts)           | A model of the sync: change feed, merging and conflicts          |
+| [`server/`](server)                                | The MCP server                                                   |
+| [`examples/`](examples)                            | Runnable demonstrations and their output                         |
+
+Built with React, TypeScript, Vite, date-fns, Zod and the Model Context Protocol SDK. The package and MCP server keep the earlier name `personal-brain-showcase`, so existing connections still work.

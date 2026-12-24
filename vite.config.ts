@@ -14,6 +14,8 @@ const policy = [
 ].join("; ");
 
 export default defineConfig({
+  // Relative paths, so the demo also works under a GitHub Pages project address.
+  base: "./",
   plugins: [
     react(),
     {

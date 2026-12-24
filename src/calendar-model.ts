@@ -2,11 +2,10 @@ import { addDays, format, parseISO } from "date-fns";
 import type { CalendarEvent } from "./types.ts";
 
 export const CATEGORIES = [
-  "Workout",
   "Project Work",
-  "Study",
-  "Personal",
-  "Meeting / Appointment",
+  "Client Meeting",
+  "Training",
+  "Internal",
   "Task Work Session",
 ] as const;
 export type CalendarOccurrence = CalendarEvent & {

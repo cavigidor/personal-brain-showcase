@@ -1,0 +1,17 @@
+Incremental sync and conflict handling (a model, not the production code)
+
+1. What one website tab downloads, with 1,000 invented tasks
+   Whole workspace   380.0 KB
+   Nothing new       40 bytes
+   One edited task   421 bytes
+
+2. A website tab and an assistant edit at the same moment
+   Different tasks
+      Before:   the second edit is refused, and a person compares both copies
+      Released: both edits are saved
+   Different details of one task
+      Before:   the second edit is refused, and a person compares both copies
+      Released: both edits are saved
+   The same detail
+      Before:   the second edit is refused, and a person compares both copies
+      Released: "Fix the label export" stays in use, "Replace the scanner firmware" is kept until someone chooses

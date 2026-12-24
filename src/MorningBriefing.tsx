@@ -1,4 +1,3 @@
-import { activityTitle, taskTitle } from "./job-details";
 import type { ReactNode } from "react";
 import { durationLabel, type Briefing } from "./briefing";
 import { minutes, type CalendarOccurrence } from "./calendar-model";
@@ -114,7 +113,7 @@ export default function MorningBriefing({
           <>
             <button className="briefing-title-button" onClick={openFocus}>
               {b.tasksById.get(b.focus.id)
-                ? taskTitle(b.tasksById.get(b.focus.id)!)
+                ? b.tasksById.get(b.focus.id)!.title
                 : b.focus.title}
             </button>
             <p>{b.focus.reason}</p>
@@ -123,7 +122,9 @@ export default function MorningBriefing({
             )}
           </>
         ) : (
-          <p>No urgent items in your local Brain. Your day is ready to plan.</p>
+          <p>
+            No urgent items in your local workspace. Your day is ready to plan.
+          </p>
         )}
       </div>
       {!compact && (
@@ -153,7 +154,7 @@ export default function MorningBriefing({
                         className="briefing-title-button"
                         onClick={() => onActivity(e)}
                       >
-                        {activityTitle([...b.tasksById.values()], e)}
+                        {e.title}
                       </button>
                       <p>
                         {`${e.startTime}–${e.endTime}`} ·{" "}
@@ -164,7 +165,7 @@ export default function MorningBriefing({
                         {e.category ||
                           (e.kind === "work-session"
                             ? "Task Work Session"
-                            : "Personal")}
+                            : "Internal")}
                       </p>
                       {e.projectId && (
                         <p>
@@ -237,7 +238,7 @@ export default function MorningBriefing({
                             className="briefing-title-button"
                             onClick={() => onTask(p.task)}
                           >
-                            {taskTitle(p.task)}
+                            {p.task.title}
                           </button>
                           <p>{p.reason}</p>
                         </div>
@@ -274,7 +275,7 @@ export default function MorningBriefing({
                         className="briefing-title-button"
                         onClick={() => onTask(r.task)}
                       >
-                        {taskTitle(r.task)}
+                        {r.task.title}
                       </button>
                       <p>{r.reason}</p>
                     </div>
@@ -324,7 +325,7 @@ export default function MorningBriefing({
             </section>
           </div>
           <section className="briefing-time" aria-label="Available time">
-            <h3>Available personal calendar time</h3>
+            <h3>Available calendar time</h3>
             <p>
               <strong>{durationLabel(b.available.remainingFree)}</strong>{" "}
               unscheduled time left ·{" "}

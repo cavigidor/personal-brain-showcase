@@ -15,9 +15,7 @@ test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime(demoDate);
 });
 
-test("Today, tasks and groceries work without external connections", async ({
-  page,
-}) => {
+test("Today and tasks work without external connections", async ({ page }) => {
   const external: string[] = [];
   const errors: string[] = [];
   page.on("request", (request) => {
@@ -29,7 +27,7 @@ test("Today, tasks and groceries work without external connections", async ({
   await expect(
     page.getByRole("heading", { name: "Today", exact: true }),
   ).toBeVisible();
-  await expect(page.getByText("Fictional demo data")).toBeVisible();
+  await expect(page.getByText(/Fictional consulting team/)).toBeVisible();
   await expect(
     page.locator('meta[http-equiv="Content-Security-Policy"]'),
   ).toHaveAttribute("content", /connect-src 'none'/);
@@ -52,59 +50,96 @@ test("Today, tasks and groceries work without external connections", async ({
   await page.reload();
   await expect(row).toBeVisible();
 
-  await page.getByRole("button", { name: "Grocery List" }).click();
-  const grocery = page.getByRole("region", { name: "Grocery List" });
-  await grocery
-    .getByRole("textbox", { name: "New grocery item" })
-    .fill("Oat crackers");
-  await grocery.getByRole("button", { name: "Add item" }).click();
-  await grocery.getByRole("checkbox", { name: "Oat crackers" }).check();
-  await page.reload();
-  await page.getByRole("button", { name: "Grocery List" }).click();
-  await expect(
-    grocery.getByRole("checkbox", { name: "Oat crackers" }),
-  ).toBeChecked();
   expect(external).toEqual([]);
   expect(errors).toEqual([]);
 });
 
-test("projects and structured application stages persist", async ({ page }) => {
+test("an assistant workflow proposes, waits for approval, saves and can be undone", async ({
+  page,
+}) => {
   await page.goto("/");
-  await navigate(page, "Projects");
-  await page
-    .getByRole("combobox", { name: "Printmaking Workshop status" })
-    .selectOption("Active");
-  await page
-    .locator(".project-card")
-    .filter({ hasText: "Job Applications" })
-    .getByRole("button", { name: "View tasks" })
-    .click();
-  await page
-    .getByRole("button", { name: "Follow up with Lantern Vale Studio" })
-    .click();
-  const details = page.getByRole("dialog");
-  await details.getByRole("button", { name: "View Job Details" }).click();
+  await navigate(page, "AI workflow");
+  const stored = () =>
+    page.evaluate(() =>
+      localStorage.getItem("personal-brain-showcase-local-v2"),
+    );
+  const before = await stored();
+
+  await page.getByRole("button", { name: "Run workflow" }).click();
+  await expect(page.getByText(/^find_overdue_tasks/)).toBeVisible();
+  await page.getByRole("button", { name: "Decline" }).click();
+  await expect(page.getByText("Declined. Nothing was saved.")).toBeVisible();
+  expect(await stored()).toBe(before);
+
+  await page.getByRole("button", { name: "Run again" }).click();
+  await page.getByRole("button", { name: "Approve 8 changes" }).click();
   await expect(
-    details.getByRole("heading", { name: "Product Engineer" }),
+    page.getByText("8 of 8 saved records match what was approved."),
   ).toBeVisible();
-  await expect(details.getByText(/Interviewing/)).toBeVisible();
-  await details.getByRole("button", { name: "Back to Notes" }).click();
-  await details.getByRole("button", { name: "Edit Details" }).click();
-  const editor = page.getByRole("dialog", { name: "Entry editor" });
-  await editor
-    .getByRole("combobox", { name: "Application stage" })
-    .selectOption("Closed");
-  await editor.getByRole("button", { name: "Save task" }).click();
-  await page.reload();
+  await navigate(page, "Today");
   await expect(
     page
-      .locator(".task-row")
-      .filter({ hasText: "Follow up with Lantern Vale Studio" }),
-  ).toContainText("Closed");
+      .getByRole("region", { name: "Upcoming schedule" })
+      .getByText("Resolve the barcode label mismatch"),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Undo", exact: true }).click();
+  await expect(
+    page
+      .getByRole("region", { name: "Upcoming schedule" })
+      .getByText("Resolve the barcode label mismatch"),
+  ).toHaveCount(0);
+});
+
+test("the kickoff workflow starts the project and has nothing left to do", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await navigate(page, "AI workflow");
+  await page.getByRole("button", { name: "Client kickoff plan" }).click();
+  await page.getByRole("button", { name: "Run workflow" }).click();
+  await page.getByRole("button", { name: "Approve 5 changes" }).click();
+  await expect(page.getByText(/^5 of 5 saved records/)).toBeVisible();
+  await page.getByRole("button", { name: "Run again" }).click();
+  await expect(page.getByText("No changes to propose.")).toBeVisible();
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(await page.evaluate(() => window.innerWidth));
+  await page.reload();
   await navigate(page, "Projects");
   await expect(
-    page.getByRole("combobox", { name: "Printmaking Workshop status" }),
+    page.getByRole("combobox", {
+      name: "Quillmoor Credit Union: Onboarding workflow status",
+    }),
   ).toHaveValue("Active");
+});
+
+test("two edits at once compare the earlier and the released behavior without saving", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const stored = () =>
+    page.evaluate(() =>
+      localStorage.getItem("personal-brain-showcase-local-v2"),
+    );
+  const before = await stored();
+  await navigate(page, "AI workflow");
+  await page.getByRole("button", { name: "Two edits at once" }).click();
+  const earlier = page.getByRole("region", { name: "Before" });
+  const released = page.getByRole("region", { name: "Released" });
+  const choice = page.getByRole("combobox", { name: "What do you both edit?" });
+  for (const option of ["records", "details"]) {
+    await choice.selectOption(option);
+    await expect(earlier).toContainText("Your edit is refused");
+    await expect(released).toContainText("Both edits are saved");
+  }
+  await choice.selectOption("same");
+  await expect(released).toContainText("Fix the label export");
+  await expect(released).toContainText("Replace the scanner firmware");
+  await expect(released).toContainText("Since December 24, 2026");
+  expect(await stored()).toBe(before);
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(await page.evaluate(() => window.innerWidth));
 });
 
 test("editing one recurring work session keeps the series and task deadline", async ({
@@ -133,13 +168,13 @@ test("editing one recurring work session keeps the series and task deadline", as
 
   const dueDate = await page.evaluate(() => {
     const record = JSON.parse(
-      localStorage.getItem("personal-brain-showcase-local-v1")!,
+      localStorage.getItem("personal-brain-showcase-local-v2")!,
     );
     return record.tasks.find(
-      (task: { id: string }) => task.id === "workshop-materials",
+      (task: { id: string }) => task.id === "fh-training-guide",
     ).dueDate;
   });
-  expect(dueDate).toBe("2026-05-23");
+  expect(dueDate).toBe("2026-05-25");
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(await page.evaluate(() => window.innerWidth));
@@ -162,7 +197,7 @@ test("backup download, reset and restore use only the dedicated demo storage", a
   await settings.getByRole("button", { name: "Export JSON backup" }).click();
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toBe(
-    "personal-brain-showcase-2026-05-20.json",
+    "ai-workflow-platform-showcase-2026-05-20.json",
   );
   const path = await download.path();
   expect(path).toBeTruthy();

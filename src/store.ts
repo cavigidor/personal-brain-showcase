@@ -2,7 +2,8 @@ import { createDemoData } from "./demo-data.ts";
 import { validateData } from "./validation.ts";
 import type { BrainData } from "./types.ts";
 
-export const STORAGE_KEY = "personal-brain-showcase-local-v1";
+/** v2 holds the consulting workspace. A copy saved by the earlier edition stays under v1. */
+export const STORAGE_KEY = "personal-brain-showcase-local-v2";
 export const initialData = createDemoData;
 
 let lastStored: string | null = null;
@@ -41,7 +42,7 @@ export function downloadBackup(data: BrainData) {
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement("a");
   anchor.href = url;
-  anchor.download = `personal-brain-showcase-${exportedAt.slice(0, 10)}.json`;
+  anchor.download = `ai-workflow-platform-showcase-${exportedAt.slice(0, 10)}.json`;
   anchor.click();
   URL.revokeObjectURL(url);
 }

@@ -18,21 +18,21 @@ const build = () => createDemoData(now);
 test("first launch has validated fictional records anchored to the current day", () => {
   const data = validateData(build());
   assert.equal(
-    data.tasks.find((task) => task.id === "guide-map").dueDate,
+    data.tasks.find((task) => task.id === "fh-inventory-check").dueDate,
     "2026-05-20",
   );
   assert.equal(
-    data.events.find((event) => event.id === "workshop-session").date,
+    data.events.find((event) => event.id === "fh-training-session").date,
     "2026-05-21",
   );
   assert.deepEqual(taskInventory(data.tasks, data.events), {
     scheduled: 2,
-    total: 7,
-    open: 6,
+    total: 10,
+    open: 9,
     completed: 1,
-    linked: 7,
-    dated: 5,
-    undated: 1,
+    linked: 10,
+    dated: 7,
+    undated: 2,
     reminders: 1,
   });
 });
@@ -43,16 +43,16 @@ test("moving a linked work session preserves the original task deadline", () => 
     {
       entity: "events",
       operation: "update",
-      id: "guide-session",
+      id: "fh-inventory-session",
       patch: { date: "2026-05-22" },
     },
   ]);
   assert.equal(
-    result.events.find((event) => event.id === "guide-session").date,
+    result.events.find((event) => event.id === "fh-inventory-session").date,
     "2026-05-22",
   );
   assert.equal(
-    result.tasks.find((task) => task.id === "guide-map").dueDate,
+    result.tasks.find((task) => task.id === "fh-inventory-check").dueDate,
     "2026-05-20",
   );
   assert.notEqual(
@@ -63,11 +63,11 @@ test("moving a linked work session preserves the original task deadline", () => 
 
 test("recurrence expands by date and leaves excluded occurrences out of the series", () => {
   const series = build().events.find(
-    (event) => event.id === "workshop-session",
+    (event) => event.id === "fh-training-session",
   );
   assert.equal(
     occurrencesOn([series], "2026-05-28")[0].instanceId,
-    "workshop-session@2026-05-28",
+    "fh-training-session@2026-05-28",
   );
   assert.equal(occurrencesOn([series], "2026-05-27").length, 0);
   assert.equal(
@@ -106,10 +106,10 @@ test("briefing is deterministic and excludes unrelated tasks from its schedule",
   const data = build();
   const old = JSON.stringify(data);
   const briefing = buildBriefing(data, now);
-  assert.equal(briefing.focus.id, "guide-caption");
+  assert.equal(briefing.focus.id, "fh-label-mismatch");
   assert.deepEqual(
     briefing.schedule.map((event) => event.id),
-    ["guide-session", "studio-session"],
+    ["fh-inventory-session", "lv-mapping-review"],
   );
   assert.equal(JSON.stringify(data), old);
 });
@@ -123,11 +123,15 @@ test("weekend grace does not rewrite the stored deadline", () => {
 
 test("batches reject invalid operations atomically and proposals reject stale snapshots", () => {
   const data = build();
-  const complete = { entity: "tasks", operation: "complete", id: "guide-map" };
+  const complete = {
+    entity: "tasks",
+    operation: "complete",
+    id: "fh-inventory-check",
+  };
   const invalid = {
     entity: "events",
     operation: "update",
-    id: "guide-session",
+    id: "fh-inventory-session",
     patch: { endTime: "09:00" },
   };
   assert.throws(
@@ -153,36 +157,6 @@ test("batches reject invalid operations atomically and proposals reject stale sn
   );
 });
 
-test("job and grocery validation reject duplicates, including completed task records", () => {
-  const data = build();
-  const job = data.tasks.find((task) => task.id === "job-studio");
-  const completed = applyDashboardActions(data, [
-    { entity: "tasks", operation: "complete", id: job.id },
-  ]);
-  assert.throws(
-    () =>
-      applyDashboardActions(completed, [
-        {
-          entity: "tasks",
-          operation: "create",
-          value: { ...job, id: "new-id" },
-        },
-      ]),
-    /already has a task/,
-  );
-  assert.throws(
-    () =>
-      applyDashboardActions(data, [
-        {
-          entity: "groceries",
-          operation: "create",
-          value: { ...data.groceries[0], id: "new-item", title: "  PEARS " },
-        },
-      ]),
-    /already on the list/,
-  );
-});
-
 test("backups require the dedicated showcase format and valid document data", () => {
   const data = build();
   assert.deepEqual(
@@ -201,5 +175,30 @@ test("backups require the dedicated showcase format and valid document data", ()
         data: { ...data, events: null },
       }),
     /Missing events/,
+  );
+});
+
+test("backups from the earlier edition open without groceries or job details", () => {
+  const data = build();
+  const old = structuredClone(data);
+  old.groceries = [{ id: "pears", title: "Pears", done: false }];
+  old.tasks[0].jobDetails = { company: "Example" };
+  old.changeTracking = {
+    revision: "r1",
+    history: [
+      {
+        revision: "r1",
+        at: now.toISOString(),
+        source: "dashboard",
+        entity: "groceries",
+        itemId: "pears",
+        operation: "create",
+        fields: ["title"],
+      },
+    ],
+  };
+  assert.deepEqual(
+    parseBackup({ app: "personal-brain-showcase", version: 1, data: old }),
+    { ...data, changeTracking: { revision: "r1", history: [] } },
   );
 });
