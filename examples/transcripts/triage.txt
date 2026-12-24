@@ -1,0 +1,38 @@
+Delivery risk triage (scripted, no AI model is called)
+
+Request: What is late or due in the next three days without time set aside for it? Reserve an hour for each, but don't move any deadlines.
+
+1. Read the workspace at revision 0
+   find_overdue_tasks {"as_of":"2027-03-10"} -> 2 found
+   list_upcoming_deadlines {"from":"2027-03-10","to":"2027-03-13"} -> 3 found
+   list_calendar_blocks {"from":"2027-03-10","to":"2027-03-16"} -> 4 found
+
+2. Proposed changes. Nothing is saved yet
+   1. Reserve Wed Mar 10, 09:00-10:00 for "Resolve the barcode label mismatch"
+      Why: Due Mon Mar 8 and still open
+   2. Plan "Resolve the barcode label mismatch" for Wed Mar 10
+      Why: Matches the reserved time. The deadline stays Mon Mar 8
+   3. Reserve Wed Mar 10, 11:30-12:30 for "Draft the user acceptance test plan"
+      Why: Due Mon Mar 8 and still open
+   4. Plan "Draft the user acceptance test plan" for Wed Mar 10
+      Why: Matches the reserved time. The deadline stays Mon Mar 8
+   5. Reserve Thu Mar 11, 10:30-11:30 for "Get the order field mapping approved"
+      Why: Due Thu Mar 11 with no time reserved
+   6. Plan "Get the order field mapping approved" for Thu Mar 11
+      Why: Matches the reserved time. The deadline stays Thu Mar 11
+   7. Reserve Thu Mar 11, 11:30-12:30 for "Run the cutover rehearsal"
+      Why: Due Fri Mar 12 with no time reserved
+   8. Plan "Run the cutover rehearsal" for Thu Mar 11
+      Why: Matches the reserved time. The deadline stays Fri Mar 12
+
+3. Approved. Save one change at a time
+   revision 1: create_calendar_block fh-label-mismatch-session-2027-03-10
+   revision 2: update_task fh-label-mismatch
+   revision 3: create_calendar_block lv-acceptance-plan-session-2027-03-10
+   revision 4: update_task lv-acceptance-plan
+   revision 5: create_calendar_block lv-field-mapping-session-2027-03-11
+   revision 6: update_task lv-field-mapping
+   revision 7: create_calendar_block fh-cutover-rehearsal-session-2027-03-11
+   revision 8: update_task fh-cutover-rehearsal
+
+4. Read every changed record again: 8 of 8 match what was approved

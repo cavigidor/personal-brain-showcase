@@ -1,0 +1,29 @@
+Client kickoff plan (scripted, no AI model is called)
+
+Request: Quillmoor signed today. Start the project and plan the kickoff for next week.
+
+1. Read the workspace at revision 0
+   list_projects {} -> 4 found
+   list_tasks {"project_id":"quillmoor"} -> 1 found
+   list_calendar_blocks {"from":"2027-03-15","to":"2027-03-19"} -> 1 found
+
+2. Proposed changes. Nothing is saved yet
+   1. Mark "Quillmoor Credit Union: Onboarding workflow" as active
+      Why: It is planned and the client has signed
+   2. Hold Tue Mar 16, 10:00-11:30 for the kickoff workshop
+      Why: First free 90 minutes from 10:00 on Tuesday or Wednesday
+   3. Add "Prepare the kickoff agenda", due Mon Mar 15
+      Why: Ready the day before the workshop
+   4. Add "Map the current intake process", due Thu Mar 18
+      Why: The requirements build on it
+   5. Date "Collect the intake requirements": plan Thu Mar 18, due Fri Mar 19
+      Why: It has no dates yet
+
+3. Approved. Save one change at a time
+   revision 1: update_project quillmoor
+   revision 2: create_calendar_block qm-kickoff-workshop
+   revision 3: create_task qm-kickoff-agenda
+   revision 4: create_task qm-current-process
+   revision 5: update_task qm-intake-requirements
+
+4. Read every changed record again: 5 of 5 match what was approved

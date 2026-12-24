@@ -3,13 +3,11 @@ import type {
   CalendarEvent,
   ChangeRecord,
   ChangeSource,
-  GroceryItem,
   Note,
   Preferences,
   Project,
   Task,
 } from "./types.ts";
-import { assertUniqueJob } from "./job-details.ts";
 import { validateData } from "./validation.ts";
 
 type EditableTask = Omit<Task, "id" | "createdAt" | "done" | "completedAt">;
@@ -18,10 +16,8 @@ type Entities = {
   events: CalendarEvent;
   projects: Project;
   notes: Note;
-  groceries: GroceryItem;
 };
 type Updates = {
-  groceries: Partial<Pick<GroceryItem, "title" | "store" | "done">>;
   tasks: Partial<EditableTask>;
   events: Partial<Omit<CalendarEvent, "id">>;
   projects: Partial<Pick<Project, "name" | "status">>;
@@ -34,7 +30,7 @@ export type BrainAction =
         | { entity: K; operation: "update"; id: string; patch: Updates[K] };
     }[keyof Entities]
   | {
-      entity: "tasks" | "events" | "notes" | "projects" | "groceries";
+      entity: "tasks" | "events" | "notes" | "projects";
       operation: "delete";
       id: string;
     }
@@ -63,10 +59,8 @@ const pending = new WeakMap<
   }
 >();
 const fields = {
-  groceries: ["id", "title", "store", "done", "createdAt"],
   tasks: [
     "notes",
-    "jobDetails",
     "plannedDate",
     "category",
     "id",
@@ -253,14 +247,6 @@ function apply(data: BrainData, action: BrainAction, at: string): BrainData {
   }
   const value =
     operation === "create" ? incoming : { ...previous, ...incoming };
-
-  if (
-    entity === "tasks" &&
-    (operation === "create" ||
-      "jobDetails" in incoming ||
-      "projectId" in incoming)
-  )
-    assertUniqueJob(data.tasks, value as Task);
   const updated =
     operation === "create"
       ? entity === "tasks" || entity === "notes"
@@ -271,13 +257,7 @@ function apply(data: BrainData, action: BrainAction, at: string): BrainData {
 }
 function describe(before: BrainData, after: BrainData): Proposal["changes"] {
   const changes: Proposal["changes"][number][] = [];
-  for (const entity of [
-    "projects",
-    "tasks",
-    "events",
-    "notes",
-    "groceries",
-  ] as const) {
+  for (const entity of ["projects", "tasks", "events", "notes"] as const) {
     const old = new Map(
       (before[entity] ?? []).map((row) => [row.id, row] as const),
     );
@@ -372,7 +352,7 @@ export function resolveProposal(
   if (JSON.stringify(current) !== entry.baseline) {
     entry.resolved = true;
     throw new Error(
-      "Your Brain changed. Review a fresh proposal before saving.",
+      "Your workspace changed. Review a fresh proposal before saving.",
     );
   }
   const next = entry.actions.reduce(
@@ -451,14 +431,7 @@ export function restoreSnapshot(
       entity: "document",
       itemId: "document",
       operation,
-      fields: [
-        "projects",
-        "tasks",
-        "events",
-        "notes",
-        "groceries",
-        "preferences",
-      ],
+      fields: ["projects", "tasks", "events", "notes", "preferences"],
     },
   ]);
 }

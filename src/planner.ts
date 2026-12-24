@@ -35,9 +35,9 @@ export function deadlineLabel(task: Task, date: string) {
       : "Deadline";
 }
 export const FILTER_GROUPS = [
-  ["personal", "Personal"],
-  ["workout", "Workout"],
   ["projects", "Projects"],
+  ["meetings", "Meetings"],
+  ["internal", "Internal"],
   ["other", "Other / Uncategorized"],
 ] as const;
 export function calendarGroup(
@@ -51,10 +51,10 @@ export function calendarGroup(
   const category = item.category || task?.category;
   return {
     group:
-      category === "Workout"
-        ? "workout"
-        : category === "Personal" || category === "Meeting / Appointment"
-          ? "personal"
+      category === "Client Meeting"
+        ? "meetings"
+        : category === "Internal"
+          ? "internal"
           : "other",
   };
 }
@@ -119,3 +119,5 @@ export function taskInventory(records: Task[], events: CalendarEvent[] = []) {
 export function timedTaskEligible(date: string, start: string, end: string) {
   return validDate(date) && validTime(start) && validTime(end) && end > start;
 }
+export const taskSearchText = (task: Task) =>
+  [task.title, task.notes || ""].join(" ").toLocaleLowerCase();

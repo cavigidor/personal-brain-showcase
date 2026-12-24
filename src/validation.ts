@@ -1,9 +1,3 @@
-import {
-  GROCERY_TITLE_LIMIT,
-  GROCERY_STORE_LIMIT,
-  groceryKey,
-} from "./groceries.ts";
-import { validateJobDetails } from "./job-details.ts";
 import type { BrainData } from "./types.ts";
 const record = (v: unknown): v is Record<string, unknown> =>
   !!v && typeof v === "object" && !Array.isArray(v);
@@ -19,7 +13,7 @@ export const TASK_NOTES_MAX_LENGTH = 10000;
 const timestamp = (v: unknown) =>
   typeof v === "string" && Number.isFinite(Date.parse(v));
 export function validateData(value: unknown): BrainData {
-  if (!record(value)) throw new Error("Invalid Brain document");
+  if (!record(value)) throw new Error("Invalid workspace document");
   for (const key of ["projects", "tasks", "events", "notes"] as const) {
     const rows = value[key];
     if (!Array.isArray(rows)) throw new Error(`Missing ${key}`);
@@ -71,7 +65,6 @@ export function validateData(value: unknown): BrainData {
             row.notes.length > TASK_NOTES_MAX_LENGTH)
         )
           throw new Error("Task notes must be text up to 10000 characters");
-        if (row.jobDetails !== undefined) validateJobDetails(row.jobDetails);
         if (row.plannedDate !== undefined && !validDate(row.plannedDate))
           throw new Error("Invalid planned date");
         if (row.dueDate !== undefined && !validDate(row.dueDate))
@@ -126,32 +119,6 @@ export function validateData(value: unknown): BrainData {
       }
     }
   }
-  {
-    if (!Array.isArray(value.groceries))
-      throw new Error("Invalid grocery list");
-    const ids = new Set(),
-      titles = new Set();
-    for (const row of value.groceries) {
-      if (
-        !record(row) ||
-        !text(row.id) ||
-        ids.has(row.id) ||
-        !text(row.title) ||
-        String(row.title).length > GROCERY_TITLE_LIMIT ||
-        typeof row.done !== "boolean" ||
-        !timestamp(row.createdAt) ||
-        (row.store !== undefined &&
-          (typeof row.store !== "string" ||
-            row.store.length > GROCERY_STORE_LIMIT))
-      )
-        throw new Error("Invalid grocery item");
-      const key = groceryKey(row.title as string);
-      if (titles.has(key))
-        throw new Error("This grocery item is already on the list");
-      ids.add(row.id);
-      titles.add(key);
-    }
-  }
   if (value.changeTracking !== undefined) {
     const tracking = value.changeTracking;
     if (
@@ -172,7 +139,6 @@ export function validateData(value: unknown): BrainData {
           "events",
           "projects",
           "notes",
-          "groceries",
           "preferences",
           "document",
         ].includes(String(change.entity)) ||
@@ -225,5 +191,17 @@ export function parseBackup(value: unknown): BrainData {
     value.version !== 1
   )
     throw new Error("Unsupported backup format");
-  return validateData(value.data);
+  // Backups from the earlier edition also held a grocery list and job details.
+  const data = structuredClone(value.data);
+  if (record(data)) {
+    delete data.groceries;
+    if (Array.isArray(data.tasks))
+      for (const task of data.tasks) if (record(task)) delete task.jobDetails;
+    const tracking = data.changeTracking;
+    if (record(tracking) && Array.isArray(tracking.history))
+      tracking.history = tracking.history.filter(
+        (change) => !record(change) || change.entity !== "groceries",
+      );
+  }
+  return validateData(data);
 }

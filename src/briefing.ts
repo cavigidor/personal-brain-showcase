@@ -94,7 +94,7 @@ export function availableTime(
   };
 }
 
-/** Pure, deterministic projection of the existing validated Brain document. Never saves data. */
+/** Pure, deterministic projection of the existing validated workspace document. Never saves data. */
 export function buildBriefing(data: BrainData, now: Date) {
   const date = format(now, "yyyy-MM-dd"),
     time = format(now, "HH:mm");

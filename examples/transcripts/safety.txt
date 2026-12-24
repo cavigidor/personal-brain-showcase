@@ -1,0 +1,20 @@
+Two assistants, one workspace
+
+Both read revision 0.
+
+1. A completes a task. B still holds the old revision
+   A complete_task -> saved as revision 1
+   B update_task   -> refused (409): The workspace changed: revision 1, not 0
+
+2. B reads again and sends the edit with the new revision
+   B update_task   -> saved as revision 2
+
+3. A never saw its reply and repeats the same request
+   A complete_task -> duplicate: true, still revision 2
+
+4. Unsafe or invalid requests
+   Delete without confirm_delete -> refused
+   Block that ends before it starts -> refused (400): Invalid calendar entry or time range
+   Link to a project that does not exist -> refused (400): Linked projects item does not exist
+
+Result: revision 2. Both edits are saved once and nothing else changed.
