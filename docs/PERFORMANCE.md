@@ -34,8 +34,8 @@ Released December 24, 2026.
 | Measurement                                                                | Result                                          |
 | -------------------------------------------------------------------------- | ----------------------------------------------- |
 | Check with nothing new                                                     | 227 to 239 bytes, 129 ms median (56 checks)     |
-| Check that brings changes                                                  | 7.4 to 8.0 KB, 444 ms median (8 checks)         |
-| Full download it replaces                                                  | 784 KB compressed, 376 ms median (22 downloads) |
+| Check that brings changes                                                  | 7.4 to 8.0 KB, 307 ms median (8 checks)         |
+| Full download it replaces                                                  | 784 KB compressed, 372 ms median (22 downloads) |
 | Edit made in ChatGPT, until the open website fetched it                    | About 2 seconds, one edit                       |
 | Edit made through the Claude connection, until the open website fetched it | About 7 seconds, one edit                       |
 
