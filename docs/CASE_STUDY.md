@@ -32,8 +32,8 @@ An audit found that the document had reached 97.4% of its size limit. At that si
 ## The result
 
 - 956 records moved in 0.53 seconds. Every one was identical afterwards.
-- The median database save went from 921 ms to 123 ms, about 87% less, measured on 27 saves before and 7 after. That is a small sample of everyday edits, not a controlled test.
-- Loading the whole workspace became slower, from 376 ms to 515 ms. That was expected, and it is why incremental sync came next.
+- The median database save went from 921 ms to 88 ms, about 90% less, measured on 27 saves before and 22 after. These were everyday edits, not a controlled test.
+- Loading the whole workspace became slower, from about 376 ms to 515 ms. That was expected, and it is why incremental sync came next.
 
 [All measurements and how they were taken](PERFORMANCE.md).
 
@@ -53,4 +53,4 @@ Two releases followed on December 24, 2026, both made possible by the new storag
 
 Both went out with some checks still open, such as a physical iPhone. They are [listed as not performed](STATUS.md#not-checked), not as passed.
 
-Clearer overdue rules and a time zone setting are in development. [Current status](STATUS.md).
+Clearer overdue rules and a time zone setting were released the same day. Their final checks are still open. [Current status](STATUS.md).

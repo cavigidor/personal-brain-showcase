@@ -33,7 +33,7 @@ The server does not ask for approval itself. That belongs to the assistant app a
 
 ## Tools
 
-Production has 30. This repository includes the 14 below, with the same names and input fields.
+Production has 32. This repository includes the 14 below, with the same names and main input fields. Production accepts a few more optional ones, such as an empty value that clears a date.
 
 | Purpose                      | Tools                                                                                                              |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------ |
@@ -41,7 +41,7 @@ Production has 30. This repository includes the 14 below, with the same names an
 | Change tasks                 | `create_task`, `update_task`, `complete_task`, `reopen_task`, `delete_task`                                        |
 | Change projects and calendar | `update_project`, `create_calendar_block`, `update_calendar_block`                                                 |
 
-The other 16 create and delete projects, delete calendar blocks, read the full dashboard, record activity, and list and restore earlier versions.
+The other 18 create and delete projects, delete calendar blocks, read the full dashboard, record activity, read two special task lists, and list and restore earlier versions.
 
 ### Rules for restoring
 
@@ -95,5 +95,5 @@ If another assistant saved first, this demo changes nothing. The reply says so, 
 ## Limits
 
 - Claude Chat, Claude Code and an automation share one sign-in, so the history shows all three as Claude.
-- Assistants cannot clear a date or a project link, only replace it.
+- Assistants cannot edit or delete one day of a repeating calendar block. The website can.
 - The other production gaps are in [Status and limits](STATUS.md#known-gaps).

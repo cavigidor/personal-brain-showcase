@@ -4,17 +4,20 @@ Production status on December 24, 2026. "Released" means it runs in the private 
 
 ## Released
 
-| Capability                                             | Evidence                                                                                                                                                                                  |
-| ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 30 MCP tools for ChatGPT and Claude                    | 27 were in use before December 24. Version history added three: two that read it and one that restores. Restoring through an assistant is tested locally only                             |
-| Record-level storage                                   | Every record and link was identical after the switch. Saves and a deletion were checked afterwards, and the first scheduled backup and job automation on it passed                        |
-| Downloading only what changed                          | A check with nothing new is about 240 bytes in production, measured on 56 checks. Test edits from ChatGPT and the Claude connection reached the open website within about 2 and 7 seconds |
-| Merging edits to different records or details          | Automated tests with several stand-in clients writing at once. In production, a save based on older data was accepted when unaffected and refused when the same task had changed          |
-| Showing both versions when one detail was edited twice | Automated tests only                                                                                                                                                                      |
-| Version history and recovery                           | In production, the owner undid one edit, recovered a deleted task and permanently deleted another on the website, all with test records. The existing records were unchanged afterwards   |
-| Rollback                                               | Rehearsed for each release. It has not been needed in production                                                                                                                          |
-| Daily backups                                          | Each backup, including the history, is restored into an empty database and compared                                                                                                       |
-| Automated checks                                       | Type checks, unit and integration tests, backend tests and Chromium browser tests run on every pull request                                                                               |
+| Capability                                                            | Evidence                                                                                                                                                                                  |
+| --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 32 MCP tools for ChatGPT and Claude                                   | 27 were in use before December 24. Version history added three, and the overdue rules two. Restoring through an assistant is tested locally only                                          |
+| Record-level storage                                                  | Every record and link was identical after the switch. Saves and a deletion were checked afterwards, and the first scheduled backup and job automation on it passed                        |
+| Downloading only what changed                                         | A check with nothing new is about 240 bytes in production, measured on 56 checks. Test edits from ChatGPT and the Claude connection reached the open website within about 2 and 7 seconds |
+| Merging edits to different records or details                         | Automated tests with several stand-in clients writing at once. In production, a save based on older data was accepted when unaffected and refused when the same task had changed          |
+| Showing both versions when one detail was edited twice                | Automated tests only                                                                                                                                                                      |
+| Version history and recovery                                          | In production, the owner undid one edit, recovered a deleted task and permanently deleted another on the website, all with test records. The existing records were unchanged afterwards   |
+| Overdue means a missed deadline, and missed plans have their own list | The owner confirmed the list counts in production, with ChatGPT. No existing record changed in the release                                                                                |
+| A time zone setting                                                   | The owner confirmed the preview of a change to New York in production, with ChatGPT. No change of zone has been saved in production                                                       |
+| Clearer tool replies                                                  | Assistants can clear a date or a project link, and errors name the field and the next step. Automated tests only                                                                          |
+| Rollback                                                              | Rehearsed for the storage, sync and version history releases. It has not been needed in production                                                                                        |
+| Daily backups                                                         | Each backup, including the history, is restored into an empty database and compared                                                                                                       |
+| Automated checks                                                      | Type checks, unit and integration tests, backend tests and Chromium browser tests run on every pull request                                                                               |
 
 ## Not checked
 
@@ -30,12 +33,7 @@ These were not performed, so they are not claimed as working:
 | A restore refused because of a newer change, in production       | Does not apply                                    | Not performed         |
 | The first unattended backup and job automation after the release | Due December 25, 2026                             | Due December 25, 2026 |
 
-## In development, not released
-
-| Capability                                                                  | Note                                         |
-| --------------------------------------------------------------------------- | -------------------------------------------- |
-| Overdue based only on missed deadlines, with missed plans listed separately | This demo already counts overdue by deadline |
-| A time zone setting                                                         | Production uses one fixed time zone          |
+The overdue rules, time zone setting and tool replies were released last, on December 24, 2026, and their final checks are still open. Not yet confirmed for them: the external calendar connection, the Claude Chat app, a physical iPhone and the first unattended runs.
 
 ## Planned
 
@@ -48,10 +46,7 @@ These were not performed, so they are not claimed as working:
 
 ## Known gaps
 
-- Overdue counts mix missed plans with missed deadlines.
-- Assistants cannot clear a date or a project link, only replace it.
-- Some MCP errors do not say what was wrong.
-- Date searches over MCP miss later occurrences of repeating calendar blocks.
+- Assistants cannot edit or delete one day of a repeating calendar block. The website can.
 - Claude Chat, Claude Code and an automation share one sign-in, so the history shows all three as Claude.
 - History starts on December 24, 2026. Earlier changes exist only in backups. Edits are kept for 180 days and deleted records for one year, within 100 MB.
 - An unanswered edit conflict is visible only on the device where it was made.

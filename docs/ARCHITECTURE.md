@@ -162,13 +162,11 @@ Both halves run the same files: [`src/workspace-tools.ts`](../src/workspace-tool
 
 ### Where the demo behaves differently
 
-| Topic                       | Production                                         | Demo                                                              |
-| --------------------------- | -------------------------------------------------- | ----------------------------------------------------------------- |
-| Overdue                     | Counts a missed planned date or a missed deadline  | Counts missed deadlines only                                      |
-| Repeating calendar blocks   | The MCP list returns the stored series             | The list returns each occurrence                                  |
-| Refused changes             | Some refusals give only a general message          | Every refusal names the problem                                   |
-| Long lists                  | Returned in pages                                  | Returned whole                                                    |
-| History                     | Every change with its earlier values, and recovery | The last 100 changes, without earlier values. Undo in the browser |
-| Changes based on older data | Accepted if nothing they depend on has changed     | Refused after any newer save                                      |
-
-The first three are known gaps in production, not intended differences. They are on its [list of planned work](STATUS.md#known-gaps).
+| Topic                       | Production                                             | Demo                                                              |
+| --------------------------- | ------------------------------------------------------ | ----------------------------------------------------------------- |
+| Missed plans                | Listed separately from overdue tasks                   | Not listed                                                        |
+| Time zone                   | A setting, with a review before a change               | The time zone of the browser                                      |
+| Repeating calendar blocks   | The MCP list returns the series and the days it occurs | The list returns each occurrence                                  |
+| Long lists                  | Returned in pages                                      | Returned whole                                                    |
+| History                     | Every change with its earlier values, and recovery     | The last 100 changes, without earlier values. Undo in the browser |
+| Changes based on older data | Accepted if nothing they depend on has changed         | Refused after any newer save                                      |
