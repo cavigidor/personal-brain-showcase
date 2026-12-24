@@ -6,10 +6,11 @@ Measured on the private production system and on local copies of its data. Nothi
 
 | Measurement                         | Before                   | After             |
 | ----------------------------------- | ------------------------ | ----------------- |
-| Database save, median               | 921 ms (27 saves)        | 123 ms (7 saves)  |
+| Database save, median               | 921 ms (27 saves)        | 88 ms (22 saves)  |
 | Loading the whole workspace, median | About 376 ms (514 loads) | 515 ms (13 loads) |
 
-- The two groups are ordinary edits from different hours, not a controlled test, and seven saves is a small sample.
+- The two groups are ordinary edits from different hours, not a controlled test. The samples are small, but the slowest save after the switch (256 ms) was faster than the fastest before it (430 ms).
+- The 22 saves are from December 23 and 24, 2026, before version history was added. An earlier edition gave 123 ms, from the first 7 of them.
 - Times cover the database request, not the whole wait in the app.
 - The switch moved 956 records in 0.53 seconds.
 - The backend returned no server errors in about 1,900 requests over 24 hours. About 190 of them came after the switch.
@@ -62,4 +63,4 @@ Recording history makes a save slightly slower. Median of 60 saves of the longes
 | Whole save in the backend | 12.6 ms         | 14.7 ms      |
 | Database step only        | 5.7 ms          | 7.4 ms       |
 
-The effect has not been measured in production.
+In production, the 16 database saves logged after version history was added had a median of 95 ms, against 88 ms for the 22 before it. The samples are too small to show the effect of history alone.
