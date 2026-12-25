@@ -53,4 +53,6 @@ Two releases followed on December 24, 2026, both made possible by the new storag
 
 Both went out with some checks still open, such as a physical iPhone. They are [listed as not performed](STATUS.md#not-checked), not as passed.
 
-Clearer overdue rules and a time zone setting were released the same day. The first unattended backup and job automation on this version passed on December 25. [Current status and what was not checked](STATUS.md).
+Clearer overdue rules and a time zone setting were released the same day. The first unattended backup and job automation on this version passed on December 25.
+
+The first production workflow followed on December 25, 2026. An assistant or the app proposes new days for tasks whose planned day has passed. The owner reviews the list on the website, it is saved as one step, and the whole run can be undone. No assistant can approve it. It was checked in production with three test tasks. [Current status and what was not checked](STATUS.md).
