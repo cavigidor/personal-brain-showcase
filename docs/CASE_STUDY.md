@@ -53,4 +53,4 @@ Two releases followed on December 24, 2026, both made possible by the new storag
 
 Both went out with some checks still open, such as a physical iPhone. They are [listed as not performed](STATUS.md#not-checked), not as passed.
 
-Clearer overdue rules and a time zone setting were released the same day. Their final checks are still open. [Current status](STATUS.md).
+Clearer overdue rules and a time zone setting were released the same day. The first unattended backup and job automation on this version passed on December 25. [Current status and what was not checked](STATUS.md).
