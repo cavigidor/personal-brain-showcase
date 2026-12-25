@@ -28,7 +28,7 @@ for (const { id } of WORKFLOWS)
     assert.equal(stdout, await transcript(id));
   });
 
-for (const name of ["safety", "sync"])
+for (const name of ["safety", "sync", "recovery"])
   test(`the ${name} example matches its published transcript`, async () => {
     const { stdout } = await example(`examples/${name}.mjs`);
     assert.equal(stdout, await transcript(name));

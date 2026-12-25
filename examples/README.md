@@ -1,11 +1,12 @@
 # Assistant workflow examples
 
-| Command                | Shows                                                               | Output                                 |
-| ---------------------- | ------------------------------------------------------------------- | -------------------------------------- |
-| `npm run demo:triage`  | Late and at-risk work gets time on the calendar. Deadlines stay put | [triage.txt](transcripts/triage.txt)   |
-| `npm run demo:kickoff` | A signed client becomes an active project with a dated plan         | [kickoff.txt](transcripts/kickoff.txt) |
-| `npm run demo:safety`  | Two assistants collide, repeat a request and send invalid changes   | [safety.txt](transcripts/safety.txt)   |
-| `npm run demo:sync`    | A model of incremental sync and conflict handling                   | [sync.txt](transcripts/sync.txt)       |
+| Command                 | Shows                                                               | Output                                   |
+| ----------------------- | ------------------------------------------------------------------- | ---------------------------------------- |
+| `npm run demo:triage`   | Late and at-risk work gets time on the calendar. Deadlines stay put | [triage.txt](transcripts/triage.txt)     |
+| `npm run demo:kickoff`  | A signed client becomes an active project with a dated plan         | [kickoff.txt](transcripts/kickoff.txt)   |
+| `npm run demo:safety`   | Two assistants collide, repeat a request and send invalid changes   | [safety.txt](transcripts/safety.txt)     |
+| `npm run demo:sync`     | A model of incremental sync and conflict handling                   | [sync.txt](transcripts/sync.txt)         |
+| `npm run demo:recovery` | A model of undoing one change and recovering a deleted record       | [recovery.txt](transcripts/recovery.txt) |
 
 These use scripts. [One recorded run by Claude](transcripts/claude.md) shows a real assistant on the same server.
 

@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { format } from "date-fns";
 import { Check, X } from "lucide-react";
 import CollisionDemo from "./CollisionDemo";
+import RecoveryDemo from "./RecoveryDemo";
 import type { BrainData } from "./types";
 import {
   WORKFLOWS,
@@ -43,7 +44,7 @@ export default function AssistantDemo({
   onSaved: (next: BrainData, message: string) => void;
 }) {
   const [selected, setSelected] = useState(WORKFLOWS[0]);
-  const [collisions, setCollisions] = useState(false);
+  const [model, setModel] = useState<"collisions" | "recovery">();
   const [run, setRun] = useState<Run>();
   const [error, setError] = useState("");
   const busy = useRef(false);
@@ -100,7 +101,7 @@ export default function AssistantDemo({
     });
   const choose = (workflow: Workflow) => {
     setSelected(workflow);
-    setCollisions(false);
+    setModel(undefined);
     setRun(undefined);
     setError("");
   };
@@ -112,23 +113,33 @@ export default function AssistantDemo({
         {WORKFLOWS.map((workflow) => (
           <button
             key={workflow.id}
-            className={`filter-pill ${!collisions && selected === workflow ? "on" : ""}`}
-            aria-pressed={!collisions && selected === workflow}
+            className={`filter-pill ${!model && selected === workflow ? "on" : ""}`}
+            aria-pressed={!model && selected === workflow}
             onClick={() => choose(workflow)}
           >
             {workflow.title}
           </button>
         ))}
-        <button
-          className={`filter-pill ${collisions ? "on" : ""}`}
-          aria-pressed={collisions}
-          onClick={() => setCollisions(true)}
-        >
-          Two edits at once
-        </button>
+        {(
+          [
+            ["collisions", "Two edits at once"],
+            ["recovery", "Undo one change"],
+          ] as const
+        ).map(([id, title]) => (
+          <button
+            key={id}
+            className={`filter-pill ${model === id ? "on" : ""}`}
+            aria-pressed={model === id}
+            onClick={() => setModel(id)}
+          >
+            {title}
+          </button>
+        ))}
       </div>
-      {collisions ? (
+      {model === "collisions" ? (
         <CollisionDemo data={data} />
+      ) : model === "recovery" ? (
+        <RecoveryDemo data={data} />
       ) : (
         <>
           <p className="assistant-intro">
