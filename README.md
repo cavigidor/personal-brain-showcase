@@ -137,18 +137,19 @@ This is the production system. The demo keeps its ideas and replaces the hosted 
 
 ## What is released and what is not
 
-As of December 24, 2026:
+As of December 25, 2026:
 
-| Capability in production                                         | Status                                        |
-| ---------------------------------------------------------------- | --------------------------------------------- |
-| Shared workspace for the website, ChatGPT and Claude             | Released                                      |
-| Validation, revision checks, safe retries and confirmed deletion | Released                                      |
-| Record-level storage with a rehearsed migration and rollback     | Released December 23, 2026                    |
-| Daily backups with a restore test                                | Released December 23, 2026                    |
-| Incremental sync and automatic merging of separate edits         | Released December 24, 2026                    |
-| Version history and recovery of single records                   | Released December 24, 2026                    |
-| Clearer overdue rules and a time zone setting                    | Released December 24, 2026, final checks open |
-| Workflow engine, capacity planning and external data imports     | Planned                                       |
+| Capability in production                                         | Status                     |
+| ---------------------------------------------------------------- | -------------------------- |
+| Shared workspace for the website, ChatGPT and Claude             | Released                   |
+| Validation, revision checks, safe retries and confirmed deletion | Released                   |
+| Record-level storage with a rehearsed migration and rollback     | Released December 23, 2026 |
+| Daily backups with a restore test                                | Released December 23, 2026 |
+| Incremental sync and automatic merging of separate edits         | Released December 24, 2026 |
+| Version history and recovery of single records                   | Released December 24, 2026 |
+| Clearer overdue rules and a time zone setting                    | Released December 24, 2026 |
+| Workflow engine                                                  | In development             |
+| Capacity planning and external data imports                      | Planned                    |
 
 [Status and limits](docs/STATUS.md) lists the evidence, the checks that were not performed and the known gaps.
 
