@@ -48,7 +48,7 @@ npm run dev
 | --------------------- | --------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
 | Operational workflows | A request becomes a plan, an approval, saved changes and a check                              | [Below](#an-operational-workflow-end-to-end)                |
 | Several AI assistants | ChatGPT, Claude and the website share one workspace and one set of rules                      | [MCP and assistants](docs/MCP.md)                           |
-| MCP architecture      | 32 tools in production, with typed inputs, revision checks and safe retries                   | [MCP and assistants](docs/MCP.md)                           |
+| MCP architecture      | 35 tools in production, with typed inputs, revision checks and safe retries                   | [MCP and assistants](docs/MCP.md)                           |
 | Scalable storage      | One row per record, moved from one large document with a rehearsed rollback                   | [The migration](docs/ARCHITECTURE.md#the-storage-migration) |
 | Incremental sync      | Only changes are downloaded, instead of the whole workspace every 8 seconds                   | `npm run demo:sync`                                         |
 | Conflict handling     | Separate edits combine, and a real overlap keeps both versions                                | [Below](#two-edits-at-once)                                 |
@@ -128,7 +128,7 @@ This is the production system. The demo keeps its ideas and replaces the hosted 
 | Data                                  | Private                                        | Fictional                                                                            |
 | Storage                               | Supabase Postgres                              | Browser storage, or memory in the MCP server                                         |
 | Assistants                            | ChatGPT and Claude over HTTPS with OAuth       | Local MCP clients over stdio                                                         |
-| MCP tools                             | 32                                             | 14 of the same tools                                                                 |
+| MCP tools                             | 35                                             | 14 of the same tools                                                                 |
 | Older edits                           | Accepted if nothing they depend on has changed | Refused after any newer save                                                         |
 | Version history and recovery          | Yes                                            | A small model, on a copy. The workspace itself has undo and a list of recent changes |
 | Shared between website and assistants | Yes                                            | No. Each keeps its own copy                                                          |
@@ -139,17 +139,18 @@ This is the production system. The demo keeps its ideas and replaces the hosted 
 
 As of December 25, 2026:
 
-| Capability in production                                         | Status                     |
-| ---------------------------------------------------------------- | -------------------------- |
-| Shared workspace for the website, ChatGPT and Claude             | Released                   |
-| Validation, revision checks, safe retries and confirmed deletion | Released                   |
-| Record-level storage with a rehearsed migration and rollback     | Released December 23, 2026 |
-| Daily backups with a restore test                                | Released December 23, 2026 |
-| Incremental sync and automatic merging of separate edits         | Released December 24, 2026 |
-| Version history and recovery of single records                   | Released December 24, 2026 |
-| Clearer overdue rules and a time zone setting                    | Released December 24, 2026 |
-| Workflow engine                                                  | In development             |
-| Capacity planning and external data imports                      | Planned                    |
+| Capability in production                                          | Status                     |
+| ----------------------------------------------------------------- | -------------------------- |
+| Shared workspace for the website, ChatGPT and Claude              | Released                   |
+| Validation, revision checks, safe retries and confirmed deletion  | Released                   |
+| Record-level storage with a rehearsed migration and rollback      | Released December 23, 2026 |
+| Daily backups with a restore test                                 | Released December 23, 2026 |
+| Incremental sync and automatic merging of separate edits          | Released December 24, 2026 |
+| Version history and recovery of single records                    | Released December 24, 2026 |
+| Clearer overdue rules and a time zone setting                     | Released December 24, 2026 |
+| Replanning missed work: proposal, owner approval, result and undo | Released December 25, 2026 |
+| Further workflows, triggers and notifications                     | In development             |
+| Capacity planning and external data imports                       | Planned                    |
 
 [Status and limits](docs/STATUS.md) lists the evidence, the checks that were not performed and the known gaps.
 
