@@ -18,7 +18,8 @@
     "demo:triage": "node examples/workflow.mjs triage",
     "demo:kickoff": "node examples/workflow.mjs kickoff",
     "demo:safety": "node examples/safety.mjs",
-    "demo:sync": "node examples/sync.mjs"
+    "demo:sync": "node examples/sync.mjs",
+    "demo:recovery": "node examples/recovery.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",

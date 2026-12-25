@@ -1,0 +1,23 @@
+Version history and recovery (a model, not the production code)
+
+1. One wrong edit
+   Claude lowers the task's priority by mistake.
+   You add a note to the same task.
+   You undo Claude's change.
+   Priority: high, as before the mistake
+   Notes:    Supplier confirmed: the zero is dropped on export.
+
+2. A deleted task
+   Claude deletes the task.
+   You undo Claude's change.
+   The task is back with the same ID, content and place in the list
+
+3. A change with newer work on top
+   Claude renames the task to "Fix the label export".
+   You rename it to "Replace the scanner firmware".
+   You undo Claude's change.
+   Refused: A newer change is in the way.
+   Current title: Replace the scanner firmware
+   Earlier title: Resolve the barcode label mismatch
+   You choose the earlier title.
+   Title: Resolve the barcode label mismatch

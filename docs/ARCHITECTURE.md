@@ -140,7 +140,9 @@ flowchart LR
 - **Limits.** Edits are kept for 180 days and deleted records for one year, within a total limit of 100 MB. If it is reached, the oldest edits go first.
 - **Permanent deletion.** Only the owner can do it, only on the website, and the page first says where copies can remain.
 
-The owner checked undoing, recovery and permanent deletion on the website in production. A restore by an assistant is tested locally only. This repository does not include version history.
+The owner checked undoing, recovery and permanent deletion on the website in production. A restore by an assistant is tested locally only.
+
+`npm run demo:recovery` runs [a small model](../src/history-model.ts) of undoing one change, bringing back a deleted record and refusing to replace newer work. It keeps its history in memory and has no time limits, permanent deletion or database. The demo workspace itself does not record history.
 
 ## This repository
 

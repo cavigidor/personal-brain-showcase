@@ -44,15 +44,15 @@ npm run dev
 
 ## What it demonstrates
 
-| Theme                 | In short                                                                                                       | See it                                                               |
-| --------------------- | -------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| Operational workflows | A request becomes a plan, an approval, saved changes and a check                                               | [Below](#an-operational-workflow-end-to-end)                         |
-| Several AI assistants | ChatGPT, Claude and the website share one workspace and one set of rules                                       | [MCP and assistants](docs/MCP.md)                                    |
-| MCP architecture      | 32 tools in production, with typed inputs, revision checks and safe retries                                    | [MCP and assistants](docs/MCP.md)                                    |
-| Scalable storage      | One row per record, moved from one large document with a rehearsed rollback                                    | [The migration](docs/ARCHITECTURE.md#the-storage-migration)          |
-| Incremental sync      | Only changes are downloaded, instead of the whole workspace every 8 seconds                                    | `npm run demo:sync`                                                  |
-| Conflict handling     | Separate edits combine, and a real overlap keeps both versions                                                 | [Below](#two-edits-at-once)                                          |
-| Recovery              | Changes since December 24, 2026 are recorded with their earlier values, and one can be undone. Production only | [Version history](docs/ARCHITECTURE.md#version-history-and-recovery) |
+| Theme                 | In short                                                                                      | See it                                                      |
+| --------------------- | --------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| Operational workflows | A request becomes a plan, an approval, saved changes and a check                              | [Below](#an-operational-workflow-end-to-end)                |
+| Several AI assistants | ChatGPT, Claude and the website share one workspace and one set of rules                      | [MCP and assistants](docs/MCP.md)                           |
+| MCP architecture      | 32 tools in production, with typed inputs, revision checks and safe retries                   | [MCP and assistants](docs/MCP.md)                           |
+| Scalable storage      | One row per record, moved from one large document with a rehearsed rollback                   | [The migration](docs/ARCHITECTURE.md#the-storage-migration) |
+| Incremental sync      | Only changes are downloaded, instead of the whole workspace every 8 seconds                   | `npm run demo:sync`                                         |
+| Conflict handling     | Separate edits combine, and a real overlap keeps both versions                                | [Below](#two-edits-at-once)                                 |
+| Recovery              | Changes since December 24, 2026 are recorded with their earlier values, and one can be undone | [Below](#undo-one-change)                                   |
 
 ## An operational workflow, end to end
 
@@ -79,6 +79,7 @@ npm run demo:triage    # late and at-risk work
 npm run demo:kickoff   # start a new client project
 npm run demo:safety    # two assistants, one workspace
 npm run demo:sync      # incremental sync and conflicts
+npm run demo:recovery  # undo one change, recover a deletion
 ```
 
 ## Two edits at once
@@ -95,6 +96,20 @@ You and an assistant change something at the same moment. The assistant saves fi
 
 Both protect the data: an older copy never silently replaces newer work. The released version asks a person only when there is something to decide. This repository contains [a small model of it](src/sync-model.ts), written for the showcase and tested with random edits from four clients. In production, the last case has passed automated tests but has not been tried on two real devices.
 
+## Undo one change
+
+An assistant makes a change you did not want. You undo that change, and other work stays.
+
+| What happened                                 | Undoing it                                                     |
+| --------------------------------------------- | -------------------------------------------------------------- |
+| A wrong edit, then your own edit to the notes | The edit is undone, and your notes stay                        |
+| A deleted task                                | It returns with the same ID, content and place                 |
+| A wrong title, then a newer title             | Nothing changes until you have seen both titles and choose one |
+
+![A task's history beside the result after one wrong edit is undone](docs/screenshots/desktop-undo-one-change.png)
+
+In the demo, choose **AI workflow**, then **Undo one change**. It runs on a copy with [a small model](src/history-model.ts), written for the showcase. In production, history covers changes since December 24, 2026 and has time limits. [How production does it](docs/ARCHITECTURE.md#version-history-and-recovery).
+
 ## Architecture
 
 ```mermaid
@@ -108,15 +123,15 @@ flowchart LR
 
 This is the production system. The demo keeps its ideas and replaces the hosted parts:
 
-|                                       | Production                                     | This repository                              |
-| ------------------------------------- | ---------------------------------------------- | -------------------------------------------- |
-| Data                                  | Private                                        | Fictional                                    |
-| Storage                               | Supabase Postgres                              | Browser storage, or memory in the MCP server |
-| Assistants                            | ChatGPT and Claude over HTTPS with OAuth       | Local MCP clients over stdio                 |
-| MCP tools                             | 32                                             | 14 of the same tools                         |
-| Older edits                           | Accepted if nothing they depend on has changed | Refused after any newer save                 |
-| Version history and recovery          | Yes                                            | No. It has undo and a list of recent changes |
-| Shared between website and assistants | Yes                                            | No. Each keeps its own copy                  |
+|                                       | Production                                     | This repository                                                                      |
+| ------------------------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Data                                  | Private                                        | Fictional                                                                            |
+| Storage                               | Supabase Postgres                              | Browser storage, or memory in the MCP server                                         |
+| Assistants                            | ChatGPT and Claude over HTTPS with OAuth       | Local MCP clients over stdio                                                         |
+| MCP tools                             | 32                                             | 14 of the same tools                                                                 |
+| Older edits                           | Accepted if nothing they depend on has changed | Refused after any newer save                                                         |
+| Version history and recovery          | Yes                                            | A small model, on a copy. The workspace itself has undo and a list of recent changes |
+| Shared between website and assistants | Yes                                            | No. Each keeps its own copy                                                          |
 
 [Architecture and diagrams](docs/ARCHITECTURE.md) covers the save path, the storage migration, sync, version history and every difference.
 

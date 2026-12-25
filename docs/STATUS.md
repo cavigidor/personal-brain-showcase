@@ -57,6 +57,6 @@ The overdue rules, time zone setting and tool replies were released last, on Dec
 
 - The website and MCP server keep separate copies of the sample data.
 - The tools refuse any change based on an older revision, as production did before December 24, 2026. The newer behavior is shown in a separate model.
-- Version history and recovery are not included.
+- Version history and recovery are shown with a small model that runs on a copy. The demo workspace does not record earlier values.
 - The workflows use fixed rules, not an AI model.
 - There is no sign-in, cloud storage, notification or external calendar.

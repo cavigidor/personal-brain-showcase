@@ -142,6 +142,37 @@ test("two edits at once compare the earlier and the released behavior without sa
   ).toBeLessThanOrEqual(await page.evaluate(() => window.innerWidth));
 });
 
+test("undoing one change keeps newer work and saves nothing", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const stored = () =>
+    page.evaluate(() =>
+      localStorage.getItem("personal-brain-showcase-local-v2"),
+    );
+  const before = await stored();
+  await navigate(page, "AI workflow");
+  await page.getByRole("button", { name: "Undo one change" }).click();
+  const result = page.getByRole("region", { name: "Result" });
+  const history = page.getByRole("region", { name: "History" });
+  const choice = page.getByRole("combobox", { name: "What went wrong?" });
+  await expect(result).toContainText("Your later note stays");
+  await expect(result).toContainText("high");
+  await expect(history).toContainText("Change 1 undone");
+  await choice.selectOption("deletion");
+  await expect(result).toContainText("same ID, content and place");
+  await choice.selectOption("newer");
+  await expect(result).toContainText("Nothing changed yet");
+  await expect(result).toContainText("Replace the scanner firmware");
+  await page.getByRole("button", { name: "Use the earlier value" }).click();
+  await expect(result).toContainText("because you chose it");
+  await expect(result).toContainText("Resolve the barcode label mismatch");
+  expect(await stored()).toBe(before);
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(await page.evaluate(() => window.innerWidth));
+});
+
 test("editing one recurring work session keeps the series and task deadline", async ({
   page,
 }) => {
